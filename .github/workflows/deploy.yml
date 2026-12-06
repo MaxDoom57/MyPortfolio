@@ -18,13 +18,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # Check out the branch by name, not the event's commit SHA. The SHA checkout failed on
-          # merge commits (run 47669513554: "couldn't find remote ref").
-          ref: main
-          fetch-depth: 1
-          persist-credentials: false
+      # The repository uses SHA-256 git object format, which actions/checkout cannot fetch on the
+      # runner ("mismatched algorithms: client sha1; server sha256"). Download the exact commit
+      # as a source archive instead; no git fetch is involved.
+      - name: Download source for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o source.tgz "https://api.github.com/repos/$REPO/tarball/$SHA"
+          mkdir -p . && tar -xzf source.tgz --strip-components=1
+          rm -f source.tgz
+          test -f package-lock.json && test -f astro.config.mjs
 
       - uses: actions/setup-node@v4
         with:
