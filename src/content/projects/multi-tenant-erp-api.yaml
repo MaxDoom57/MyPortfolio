@@ -1,0 +1,77 @@
+slug: multi-tenant-erp-api
+title: Multi-Tenant ERP Platform API
+code: SR-03
+kind: Client work
+scope: Backend
+year: '2025'
+summary: A multi-tenant ERP Web API on .NET covering inventory, production and procurement - built with Clean Architecture, CQRS and fine-grained permissions.
+stack:
+  - .NET 9
+  - ASP.NET Core
+  - EF Core
+  - CQRS / MediatR
+  - FluentValidation
+  - SQL Server
+  - Serilog
+  - Azure DevOps
+caseStudy:
+  context: Manufacturing and distribution businesses need one system for stock, production and purchasing - and a software vendor needs to serve many such businesses from one codebase.
+  challenge: Build an API that isolates each tenant’s data, models real procurement documents (GRN, FGRN, purchase orders) correctly, and stays maintainable as modules keep growing.
+  architecture:
+    - name: Clients
+      nodes:
+        - Web front-ends
+        - Desktop clients
+        - Integrations
+    - name: API
+      nodes:
+        - ASP.NET Core Web API
+        - JWT auth
+        - Tenant resolution
+      link: HTTPS · JWT
+    - name: Application
+      nodes:
+        - Commands & queries (MediatR)
+        - FluentValidation pipeline
+        - Permission checks
+      link: MediatR
+    - name: Domain
+      nodes:
+        - Inventory
+        - Production
+        - Procurement (GRN · FGRN · PO)
+    - name: Infrastructure
+      nodes:
+        - EF Core
+        - SQL Server
+        - Azure DevOps CI/CD
+      link: EF Core
+  decisions:
+    - title: Clean Architecture boundaries
+      body: Domain logic knows nothing about HTTP or EF Core. New modules plug into the same layers, so the tenth module costs the same as the second.
+    - title: CQRS with a validation pipeline
+      body: Every write is a command that passes FluentValidation and permission checks in a MediatR pipeline before it touches the domain - rules live in one place.
+    - title: Role-based permissions per action
+      body: Permissions are checked per command, not per screen, so the same rules protect every client that calls the API.
+  build:
+    - Built inventory, production and procurement modules, including GRN, FGRN and purchase-order workflows.
+    - Implemented tenant isolation, role-based permission control and request validation.
+    - Shipped through Azure DevOps CI/CD pipelines in an Agile/Scrum team.
+  outcome:
+    - One API serving multiple client businesses.
+    - A consistent pattern the team reuses for new modules.
+    - Client-specific details are confidential and intentionally omitted.
+  facts:
+    - label: Role
+      value: Backend engineer
+    - label: Context
+      value: Client work, confidential
+    - label: Pattern
+      value: Clean Architecture + CQRS
+    - label: Tenancy
+      value: Multi-tenant
+categories:
+  - API & Backend
+dotnet: true
+accent: purple
+order: 3

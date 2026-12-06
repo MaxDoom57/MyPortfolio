@@ -1,0 +1,21 @@
+slug: intern-software-engineer-interwave
+order: 2
+title: Intern Software Engineer
+org: Interwave Solutions (Pvt) Ltd
+logo: ../../assets/logos/interwave.png
+place: Sri Lanka
+start: 2025-04
+end: 2025-10
+period: April 2025 - October 2025
+kind: work
+summary: Six-month internship (2 April to 2 October 2025) focused on C#, Windows Forms and legacy VB6 systems, ending in a full POS modernisation.
+points:
+  - Learned C#, Windows Forms and Visual Basic 6.0 on production client code.
+  - Migrated a legacy VB6 point-of-sale system to a C# Windows Forms POS, carrying over business rules, data access and reports.
+  - The migration work led to ShiftDotNet, an AI-assisted VB6-to-.NET conversion tool.
+tech:
+  - C#
+  - Windows Forms
+  - VB6
+  - SQL Server
+  - Crystal Reports

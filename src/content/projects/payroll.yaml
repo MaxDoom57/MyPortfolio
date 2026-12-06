@@ -1,0 +1,24 @@
+slug: payroll
+title: Payroll & HRMS Platform (v2.0)
+code: SR-06
+kind: Client work
+scope: End-to-end
+year: '2026'
+summary: 'One platform for payroll and HR: employee records, attendance, leave entitlements, claims and approvals, OT, loans, salary processing, month-end, EPF / ETF returns, payslips and 25+ Excel / PDF reports, with group-based user rights. Flutter client for web and Windows.'
+stack:
+  - .NET 9
+  - ASP.NET Core
+  - Clean Architecture
+  - MediatR
+  - FluentValidation
+  - EF Core
+  - SQL Server
+  - Flutter
+  - Riverpod
+categories:
+  - API & Backend
+  - Desktop
+  - Web
+dotnet: true
+accent: blue
+order: 7

@@ -1,0 +1,20 @@
+slug: business-health
+title: Business Health App
+code: SR-13
+kind: Client work
+scope: Backend
+year: '2026'
+summary: Backend for a dashboard app that gives owners a live view of key business numbers.
+stack:
+  - .NET 9
+  - ASP.NET Core
+  - Clean Architecture
+  - MediatR
+  - EF Core
+  - SQL Server
+  - Serilog
+categories:
+  - API & Backend
+dotnet: true
+accent: purple
+order: 13

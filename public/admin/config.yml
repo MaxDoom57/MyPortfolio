@@ -1,0 +1,216 @@
+# Decap CMS configuration. Every save becomes a pull request on GitHub (editorial
+# workflow), so nothing goes live until you merge it. The build validates every
+# entry (see src/content.config.ts), so a broken entry is blocked before publish.
+
+site_url: https://sandaruwanrathnayaka.com
+display_url: https://sandaruwanrathnayaka.com
+logo_url: /favicon.svg
+
+backend:
+  name: github
+  repo: MaxDoom57/MyPortfolio
+  branch: main
+  base_url: https://sandaruwanrathnayaka.com
+  auth_endpoint: api/cms-auth/auth
+
+# Pull request per change; you review and merge it.
+publish_mode: editorial_workflow
+
+# Only the local dev backend (npx decap-server) is used on localhost.
+local_backend: true
+
+# Uploads go into the Astro asset folder, so Astro optimises them at build time.
+# Entries sit in src/content/<name>/, two levels below src, so the relative path is the same for all.
+media_folder: src/assets/uploads
+public_folder: ../../assets/uploads
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: text, hint: One or two sentences shown in search and cards }
+      - { label: Published, name: published, widget: datetime, date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Updated, name: updated, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: Tags, name: tags, widget: list, default: [], required: false }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, default: false }
+      - { label: Body, name: body, widget: markdown }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    folder: src/content/projects
+    create: true
+    slug: "{{fields.slug}}"
+    extension: yaml
+    format: yaml
+    summary: "{{fields.title}}"
+    fields:
+      - { label: Slug (URL, lowercase with dashes), name: slug, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+      - { label: List order (lower = earlier, 999 = last), name: order, widget: number, value_type: int, default: 999, min: 1 }
+      - { label: Title, name: title, widget: string }
+      - { label: Drawing number, name: code, widget: string, hint: "e.g. SR-17" }
+      - { label: Kind, name: kind, widget: select, options: [Independent, Research, Client work] }
+      - { label: Status, name: status, widget: string, required: false, hint: "e.g. In active development" }
+      - { label: Scope, name: scope, widget: select, options: [End-to-end, Backend] }
+      - { label: Year, name: year, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Stack, name: stack, widget: list }
+      - label: Categories
+        name: categories
+        widget: select
+        multiple: true
+        options: ["API & Backend", "AI", "Desktop", "Web", "Mobile", "Research"]
+      - { label: Uses .NET, name: dotnet, widget: boolean, default: false }
+      - { label: Accent colour, name: accent, widget: select, options: [purple, magenta, cyan, blue] }
+      - label: Public website (optional)
+        name: website
+        widget: object
+        required: false
+        fields:
+          - { label: URL, name: url, widget: string, pattern: ['^https://', 'Must start with https://'] }
+          - { label: Button label, name: label, widget: string }
+      - label: Case study (optional, leave empty for a short listing)
+        name: caseStudy
+        widget: object
+        required: false
+        fields:
+          - { label: Context, name: context, widget: text }
+          - { label: The challenge, name: challenge, widget: text }
+          - label: Architecture layers
+            name: architecture
+            widget: list
+            fields:
+              - { label: Layer name, name: name, widget: string }
+              - { label: Components, name: nodes, widget: list }
+              - { label: Link label between layers, name: link, widget: string, required: false }
+          - label: Key decisions
+            name: decisions
+            widget: list
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Body, name: body, widget: text }
+          - { label: Build highlights, name: build, widget: list }
+          - { label: Outcomes, name: outcome, widget: list }
+          - label: Facts
+            name: facts
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: Value, name: value, widget: string }
+
+  - name: experience
+    label: Experience
+    label_singular: Role
+    folder: src/content/experience
+    create: true
+    slug: "{{fields.slug}}"
+    extension: yaml
+    format: yaml
+    summary: "{{fields.title}} at {{fields.org}}"
+    fields:
+      - { label: Slug (file name), name: slug, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+      - { label: Order (1 = shown first), name: order, widget: number, value_type: int, min: 1 }
+      - { label: Job title, name: title, widget: string }
+      - { label: Organisation, name: org, widget: string }
+      - label: Company logo
+        name: logo
+        widget: image
+        required: false
+        accept: "image/png, image/jpeg, image/webp"
+      - { label: Place, name: place, widget: string }
+      - { label: Start (YYYY-MM), name: start, widget: string, pattern: ['^\d{4}-\d{2}$', 'Use YYYY-MM'] }
+      - { label: End (YYYY-MM, leave empty if current), name: end, widget: string, required: false, pattern: ['^\d{4}-\d{2}$', 'Use YYYY-MM'] }
+      - { label: Period text shown on the site, name: period, widget: string, hint: "e.g. October 2025 - Present" }
+      - { label: Kind, name: kind, widget: select, options: [work, research] }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Points, name: points, widget: list }
+      - { label: Technologies, name: tech, widget: list, required: false }
+
+  - name: education
+    label: Education
+    label_singular: Degree
+    folder: src/content/education
+    create: true
+    slug: "{{fields.slug}}"
+    extension: yaml
+    format: yaml
+    summary: "{{fields.degree}}"
+    fields:
+      - { label: Slug (file name), name: slug, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+      - { label: Degree, name: degree, widget: string }
+      - { label: Short name, name: short, widget: string }
+      - { label: University, name: school, widget: string }
+      - { label: University website, name: schoolUrl, widget: string, pattern: ['^https://', 'Must start with https://'] }
+      - { label: University logo, name: logo, widget: image, accept: "image/png, image/jpeg, image/webp" }
+      - { label: Faculty, name: faculty, widget: string }
+      - { label: Department, name: dept, widget: string }
+      - { label: Track, name: track, widget: string }
+      - { label: Place, name: place, widget: string }
+      - { label: Start year, name: start, widget: string }
+      - { label: End year, name: end, widget: string }
+      - { label: Period text shown on the site, name: period, widget: string, hint: "e.g. 2022 - 2026" }
+      - { label: Summary, name: summary, widget: text }
+      - label: Highlights
+        name: highlights
+        widget: list
+        fields:
+          - { label: Title, name: title, widget: string }
+          - { label: Text, name: text, widget: text }
+          - { label: Internal link (optional), name: href, widget: string, required: false, hint: "e.g. /experience" }
+          - { label: Internal link label, name: cta, widget: string, required: false }
+          - label: External website (optional)
+            name: external
+            widget: object
+            required: false
+            fields:
+              - { label: URL, name: href, widget: string, pattern: ['^https://', 'Must start with https://'] }
+              - { label: Button label, name: cta, widget: string }
+      - { label: Technologies, name: tech, widget: list, required: false }
+
+  - name: credentials
+    label: Certificates and badges
+    label_singular: Certificate or badge
+    folder: src/content/credentials
+    create: true
+    slug: "{{fields.slug}}"
+    extension: yaml
+    format: yaml
+    summary: "{{fields.title}}"
+    fields:
+      - { label: Slug (file name), name: slug, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+      - { label: Title, name: title, widget: string }
+      - { label: Issuer, name: issuer, widget: string }
+      - { label: Provided through (optional), name: via, widget: string, required: false }
+      - { label: Type, name: type, widget: select, options: [certification, badge, course] }
+      - { label: Date (leave empty if unknown), name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
+      - { label: Credential ID (optional), name: credentialId, widget: string, required: false }
+      - { label: Verification link (optional), name: url, widget: string, required: false, pattern: ['^https://', 'Must start with https://'] }
+      - { label: Badge image (optional), name: badge, widget: image, required: false, accept: "image/png, image/jpeg, image/webp" }
+      - { label: Icon when there is no badge image, name: icon, widget: select, required: false, options: [certificate, graduation, shield, cloud, code] }
+      - { label: Accent colour, name: accent, widget: select, options: [purple, magenta, cyan, blue] }
+      - { label: Skills, name: skills, widget: list }
+
+  - name: gallery
+    label: Gallery (travel and hobby photos)
+    label_singular: Photo
+    folder: src/content/gallery
+    create: true
+    slug: "{{fields.slug}}"
+    extension: yaml
+    format: yaml
+    summary: "{{fields.place}}"
+    fields:
+      - { label: Slug (file name), name: slug, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+      - { label: Order (1 = shown first), name: order, widget: number, value_type: int, min: 1 }
+      - { label: Place, name: place, widget: string }
+      - { label: Caption, name: note, widget: string }
+      - { label: Photo, name: image, widget: image, required: false, accept: "image/png, image/jpeg, image/webp" }
+      - { label: Tile size, name: size, widget: select, required: false, options: [normal, wide, tall, big] }

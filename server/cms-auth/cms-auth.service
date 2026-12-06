@@ -1,0 +1,26 @@
+# /etc/systemd/system/cms-auth.service  (DEPLOY.md, section 2c)
+# Runs the admin login proxy as an unprivileged system user with a locked-down filesystem view.
+[Unit]
+Description=Content admin GitHub login proxy
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/cms-auth
+ExecStart=/usr/bin/node --env-file=.env index.mjs
+Restart=on-failure
+User=cmsauth
+Group=cmsauth
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

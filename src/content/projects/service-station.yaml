@@ -1,0 +1,17 @@
+slug: service-station
+title: Service Station Management API
+code: SR-11
+kind: Client work
+scope: Backend
+year: '2025'
+summary: RESTful API for service-station operations, deployed on Microsoft Azure.
+stack:
+  - ASP.NET Core
+  - Clean Architecture
+  - JWT
+  - Azure
+categories:
+  - API & Backend
+dotnet: true
+accent: blue
+order: 11

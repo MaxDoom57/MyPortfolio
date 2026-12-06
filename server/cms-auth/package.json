@@ -1,0 +1,12 @@
+{
+  "name": "cms-auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub login proxy for the content admin (Decap CMS). No dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.mjs",
+    "test": "node test/run-tests.mjs"
+  }
+}

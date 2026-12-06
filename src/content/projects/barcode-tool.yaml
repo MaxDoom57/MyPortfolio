@@ -1,0 +1,19 @@
+slug: barcode-tool
+title: Barcode Design & Print Tool
+code: SR-09
+kind: Client work
+scope: End-to-end
+year: '2025'
+summary: Design barcode labels visually, pull product data from SQL Server and print them in batches or export to PDF.
+stack:
+  - C#
+  - .NET 8
+  - WPF · MVVM
+  - ZXing.Net
+  - PDFsharp
+  - SQL Server
+categories:
+  - Desktop
+dotnet: true
+accent: cyan
+order: 9

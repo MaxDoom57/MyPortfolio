@@ -1,0 +1,87 @@
+slug: shiftdotnet-vb6-to-dotnet
+title: 'ShiftDotNet: AI-assisted VB6 to .NET migration'
+code: SR-15
+kind: Independent
+status: In active development
+scope: End-to-end
+year: '2026'
+summary: An AI-assisted migration platform that parses a legacy VB6 codebase into a dependency graph, then has a coding agent rebuild it form by form as a Clean Architecture ASP.NET Core API, with compile gates and human sign-off.
+stack:
+  - .NET 9
+  - C#
+  - Blazor
+  - EF Core 9
+  - PostgreSQL 17
+  - pgvector
+  - Roslyn
+  - AI coding agent
+  - Docker
+  - xUnit
+caseStudy:
+  context: 'Many businesses still run on VB6 desktop systems: POS, stock and accounting, with SQL and Crystal Reports buried inside forms. I migrated one of these POS systems to C# by hand during my internship, and saw how slow and risky a manual rewrite is.'
+  challenge: Turn a legacy VB6 codebase into a modern ASP.NET Core backend automatically, without losing business rules, and without trusting a language model blindly.
+  architecture:
+    - name: Input
+      nodes:
+        - VB6 project (.vbp · .frm · .bas)
+        - Database schema & stored procedures
+        - Crystal Reports
+    - name: Parsing
+      nodes:
+        - Project & COM/ActiveX inventory
+        - Form designer / code split
+        - Procedures & semantic hazards
+        - Inline SQL extraction
+      link: Parsers.Vb6
+    - name: Knowledge
+      nodes:
+        - Dependency graph (EF Core + PostgreSQL)
+        - Semantic index (pgvector)
+        - Codebase Q&A chat
+      link: Graph + vectors
+    - name: AI agent
+      nodes:
+        - API contract proposal
+        - Tool-using code-generation agent
+        - Context pulled on demand
+      link: Agent tools
+    - name: Verification
+      nodes:
+        - Roslyn compile gate
+        - dotnet build & test
+        - Human diff review
+      link: Fix loop
+  decisions:
+    - title: Graph first, vectors second
+      body: A deterministic dependency closure decides what the agent must see for each form. Vector search is only a tool the agent can call for extra context. Retrieval alone misses dependencies; a graph does not.
+    - title: Agentic, not single-shot
+      body: The agent starts with the guaranteed dependency set and pulls a specific procedure, table schema or report when it needs it, instead of receiving one giant prompt.
+    - title: Approve the contract before generating code
+      body: The agent first proposes the endpoint mapping for a form. Reviewing five route signatures takes a minute; reviewing 800 generated lines does not.
+    - title: Nothing ships that does not compile
+      body: Generated code passes an in-process Roslyn compile gate, then dotnet build and test. Errors are fed back to the agent until the result is clean, and a human signs off on the diff.
+  build:
+    - 'Designed the architecture: ingestion, graph store, semantic index, agent and verification loop.'
+    - Built VB6 parsers for project files, forms, procedures, module variables, semantic hazards and inline SQL.
+    - Built the dependency resolver (transitive closure with explicit reporting of what it could not resolve) and an EF Core graph store on PostgreSQL 17 with pgvector.
+    - Built the Blazor web app on Clean Architecture layers, with xUnit test projects for every layer.
+  outcome:
+    - Parsing, dependency resolution and the graph store run on real VB6 code.
+    - The agentic generate, build and fix loop is the current focus.
+    - Grew directly from a real VB6 POS migration done by hand.
+  facts:
+    - label: Role
+      value: Sole engineer - design to build
+    - label: Type
+      value: AI migration platform
+    - label: Status
+      value: In active development
+    - label: Stack
+      value: .NET 9 · Blazor · PostgreSQL
+categories:
+  - AI
+  - Web
+  - API & Backend
+dotnet: true
+accent: cyan
+order: 4

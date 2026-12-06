@@ -1,0 +1,16 @@
+slug: stock-management
+title: Stock Management System
+code: SR-05
+kind: Client work
+scope: End-to-end
+year: '2025'
+summary: Inventory tracking, movements and stock reporting for retail and distribution clients.
+stack:
+  - C#
+  - .NET
+  - SQL Server
+categories:
+  - Desktop
+dotnet: true
+accent: purple
+order: 6

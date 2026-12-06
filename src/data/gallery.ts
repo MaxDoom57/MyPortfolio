@@ -1,8 +1,8 @@
 import type { ImageMetadata } from 'astro';
+import { getCollection } from 'astro:content';
 
-// Photography & travel gallery (About page).
-// To add a real photo: put the file in src/assets/gallery/, import it here and set `image`.
-//   import ella from '../assets/gallery/ella.jpg';  →  { place: 'Ella', ..., image: ella }
+// Photography & travel gallery (About page). Edited in the admin panel (/admin),
+// stored in src/content/gallery/. `order` sets the display order.
 // `size` sets the tile shape in the grid: 'wide' (2 columns), 'tall' (2 rows), 'big' (2×2) or 'normal'.
 export type Shot = {
   place: string;
@@ -11,14 +11,6 @@ export type Shot = {
   size?: 'normal' | 'wide' | 'tall' | 'big';
 };
 
-export const gallery: Shot[] = [
-  { place: 'Ella', note: 'Nine Arches Bridge, hill country', size: 'big' },
-  { place: 'Sigiriya', note: 'Lion Rock at sunrise', size: 'tall' },
-  { place: 'Galle', note: 'The old fort walls' },
-  { place: 'Kandy', note: 'Home, by the lake' },
-  { place: 'Nuwara Eliya', note: 'Tea estates in the mist', size: 'wide' },
-  { place: 'Mirissa', note: 'South coast evenings' },
-  { place: 'Knuckles Range', note: 'Above the clouds', size: 'tall' },
-  { place: 'Trincomalee', note: 'East coast blues' },
-  { place: 'Horton Plains', note: "World's End trail", size: 'wide' },
-];
+export const gallery: Shot[] = (await getCollection('gallery'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((e) => e.data as Shot);

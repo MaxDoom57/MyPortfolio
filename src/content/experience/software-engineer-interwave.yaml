@@ -1,0 +1,28 @@
+slug: software-engineer-interwave
+order: 1
+title: Software Engineer
+org: Interwave Solutions (Pvt) Ltd
+logo: ../../assets/logos/interwave.png
+place: Sri Lanka
+start: 2025-10
+period: October 2025 - Present
+kind: work
+summary: Designing and shipping business software for retail, distribution, manufacturing and HR clients, mostly on .NET, from requirements and architecture to deployment.
+points:
+  - Built a full-featured POS and Store Management System with C#, WPF, MVVM and SQL Server, using Crystal Reports and stored procedures for reporting.
+  - Designed and deployed RESTful APIs for Service Station and Delivery Management Systems with ASP.NET Core, Clean Architecture and JWT on Microsoft Azure.
+  - Built a multi-tenant ERP Web API on .NET (Clean Architecture, CQRS with MediatR, EF Core, FluentValidation) covering inventory, production and procurement (GRN, FGRN, purchase orders).
+  - Delivered an integrated payroll & HRMS platform (v2.0), stock management, SMS and barcode tools, plus a Flutter parking app, end-to-end.
+  - Contributed to distributed multi-client applications using microservices, Cloudflare Tunnels and Azure DevOps CI/CD.
+  - Worked in Agile/Scrum teams and kept technical documentation current across the SDLC; builds with AI coding agents (Claude Code, Codex) to speed up delivery.
+tech:
+  - C#
+  - .NET 8 / 9
+  - ASP.NET Core
+  - EF Core
+  - WPF
+  - SQL Server
+  - Azure
+  - Azure DevOps
+  - Flutter
+  - React

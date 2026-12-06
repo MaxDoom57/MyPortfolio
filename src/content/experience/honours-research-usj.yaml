@@ -1,0 +1,22 @@
+slug: honours-research-usj
+order: 3
+title: Honours research (published)
+org: University of Sri Jayewardenepura
+logo: ../../assets/logos/usj.png
+place: Sri Lanka
+start: 2025-01
+end: 2025-12
+period: '2025'
+kind: research
+summary: Blockchain-based unified digital identity system with biometric security, built for the Sri Lankan context as a three-person research group.
+points:
+  - Designed the end-to-end architecture across web, mobile and desktop clients, microservices, Hyperledger Fabric and storage.
+  - Introduced an on-chain consent registry and an offline ECDSA-signed QR verification token.
+tech:
+  - Hyperledger Fabric
+  - Node.js
+  - Python
+  - React
+  - Flutter
+  - C# WPF
+  - FIDO2
