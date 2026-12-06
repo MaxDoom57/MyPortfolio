@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+!.env.example
+.claude/settings.local.json
+CLAUDE-SECURITY-*/

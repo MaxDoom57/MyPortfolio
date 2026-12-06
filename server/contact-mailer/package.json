@@ -1,0 +1,17 @@
+{
+  "name": "contact-mailer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sends contact-form messages from sandaruwanrathnayaka.com to the owner's inbox via SMTP.",
+  "main": "index.mjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
+  }
+}

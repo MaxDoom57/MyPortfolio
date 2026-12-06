@@ -1,0 +1,220 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CredentialCard from '../components/CredentialCard.astro';
+import OrgLogo from '../components/OrgLogo.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { education } from '../data/education';
+import { sortedCredentials, typeLabel } from '../data/certifications';
+import { breadcrumbs } from '../lib/schema';
+
+const groups = (['certification', 'badge', 'course'] as const)
+  .map((t) => ({ t, items: sortedCredentials.filter((c) => c.type === t) }))
+  .filter((g) => g.items.length);
+
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    url: `${site.url}/education`,
+    name: `Education & certifications: ${site.name}`,
+    about: { '@id': `${site.url}/#person` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        ...education.map((e) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: e.degree,
+          credentialCategory: 'degree',
+          educationalLevel: 'Bachelor (Honours)',
+          recognizedBy: { '@type': 'CollegeOrUniversity', name: e.school, sameAs: e.schoolUrl },
+        })),
+        ...sortedCredentials.map((c) => ({
+          '@type': 'EducationalOccupationalCredential',
+          name: c.title,
+          credentialCategory: typeLabel[c.type],
+          ...(c.date ? { dateCreated: c.date } : {}),
+          recognizedBy: { '@type': 'Organization', name: c.issuer },
+          ...(c.credentialId ? { identifier: c.credentialId } : {}),
+          ...(c.url ? { url: c.url } : {}),
+          about: c.skills,
+        })),
+      ].map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })),
+    },
+  },
+  breadcrumbs([{ name: 'Education', path: '/education' }]),
+];
+---
+<Base
+  title="Education, Certifications & Badges"
+  description={`Education of ${site.name}: ${site.education.degree} at the ${site.education.school}, plus verified certifications and badges from Oracle, GitHub, Georgia Tech and Cyfrin Updraft.`}
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Education' }]}
+    eyebrow="Education"
+    title="Always learning, and it shows in the work."
+    lede="A software-focused honours degree, published research, and verified credentials across AI, cloud, blockchain, developer tooling and design."
+  />
+
+  <section class="section" aria-labelledby="uni-h">
+    <div class="wrap">
+      <h2 class="h" id="uni-h">University</h2>
+      {education.map((e) => (
+        <article class="card degree reveal">
+          <header class="dhead">
+            <OrgLogo src={e.logo} name={e.school} size={84} />
+            <div class="dtitle">
+              <p class="when"><Icon name="calendar" /> {e.period}</p>
+              <h3>{e.degree}</h3>
+              <p class="school"><a href={e.schoolUrl} target="_blank" rel="noopener">{e.school}</a></p>
+              <p class="dept">{e.dept}, {e.faculty} · {e.place}</p>
+            </div>
+          </header>
+          <dl class="facts">
+            <div><dt>Qualification</dt><dd>{e.short}</dd></div>
+            <div><dt>Track</dt><dd>{e.track}</dd></div>
+            <div><dt>Years</dt><dd>{e.period}</dd></div>
+          </dl>
+          <p class="sum">{e.summary}</p>
+          <div class="grid-2 hl">
+            {e.highlights.map((h) => (
+              <div class="hl-item">
+                <h4>{h.title}</h4>
+                <p>{h.text}</p>
+                <div class="hl-links">
+                  {h.href && <a class="link-arrow" href={h.href}>{h.cta} <Icon name="arrow" /></a>}
+                  {h.external && <a class="link-arrow" href={h.external.href} target="_blank" rel="noopener">{h.external.cta} <Icon name="external" /></a>}
+                </div>
+              </div>
+            ))}
+          </div>
+          {e.tech && <ul class="tags">{e.tech.map((t) => <li>{t}</li>)}</ul>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <div id="certifications">
+    {groups.map((g, gi) => (
+      <section class={`section ${gi % 2 ? '' : 'section-alt'}`} aria-labelledby={`g-${g.t}`}>
+        <div class="wrap">
+          <h2 class="h" id={`g-${g.t}`}>{typeLabel[g.t]}s</h2>
+          <div class="grid-2">
+            {g.items.map((c) => <div class="reveal"><CredentialCard credential={c} headingLevel="h3" showSkills /></div>)}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .h {
+    font-size: 26px;
+    margin-bottom: 24px;
+  }
+  .degree {
+    gap: 20px;
+    padding: clamp(20px, 4vw, 36px);
+    border-top: 3px solid var(--primary);
+  }
+  .dhead {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .dtitle {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px !important;
+    color: var(--muted) !important;
+  }
+  .when :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .degree h3 {
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.3;
+  }
+  .school {
+    font-weight: 600;
+  }
+  .school a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .school a:hover {
+    text-decoration: underline;
+  }
+  .dept {
+    font-size: 15px !important;
+    color: var(--muted) !important;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  .facts div {
+    padding: 12px 16px;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .facts dt {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+  }
+  .sum {
+    font-size: 17px !important;
+    max-width: 80ch;
+  }
+  .hl {
+    gap: 16px;
+  }
+  .hl-item {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 18px 20px;
+    border-radius: var(--r-md);
+    background: var(--surface-tint);
+    border-left: 3px solid var(--primary);
+  }
+  .hl-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+  .hl-item h4 {
+    font-size: 17px;
+  }
+  .hl-item p {
+    font-size: 15.5px;
+  }
+  @media (max-width: 640px) {
+    .dhead {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

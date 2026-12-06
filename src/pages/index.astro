@@ -1,0 +1,526 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import BlueprintStage from '../components/BlueprintStage.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { site, stack } from '../data/site';
+import { expertise } from '../data/expertise';
+import { roles } from '../data/experience';
+import { faq } from '../data/faq';
+import CredentialCard from '../components/CredentialCard.astro';
+import OrgLogo from '../components/OrgLogo.astro';
+import { caseStudies, projects } from '../data/projects';
+import { sortedCredentials } from '../data/certifications';
+import { faqPage } from '../lib/schema';
+
+const aiTools = ['Claude Code', 'Google Antigravity', 'OpenAI Codex'];
+const aiCards = [
+  {
+    icon: 'bot',
+    accent: 'cyan',
+    t: 'I build with AI agents',
+    d: 'Claude Code, Antigravity and Codex are part of my daily workflow for planning, building, refactoring and review. I write the spec, keep the steps small, and review and test every diff.',
+  },
+  {
+    icon: 'sparkle',
+    accent: 'purple',
+    t: 'I build AI into products',
+    d: 'LLMs and tool-using agents grounded in real data, behind your own API. In ShiftDotNet an agent rebuilds legacy VB6 code as ASP.NET Core, checked by Roslyn, tests and a human.',
+    href: '/projects/shiftdotnet-vb6-to-dotnet',
+    cta: 'See ShiftDotNet',
+  },
+  {
+    icon: 'chain',
+    accent: 'magenta',
+    t: 'I know blockchain',
+    d: 'My published research is a national digital identity on Hyperledger Fabric: chaincode for identity, consent and access logs, FIDO2 biometrics and offline verification.',
+    href: '/projects/sl-digital-identity',
+    cta: 'Read the research',
+  },
+];
+
+const principles = [
+  { icon: 'compass', accent: 'purple', t: 'Architecture first', d: 'Domain, data and boundaries are settled before frameworks. That is what keeps the tenth feature as cheap as the second.' },
+  { icon: 'shield', accent: 'blue', t: 'Secure by default', d: 'Validation, permissions and audit trails sit in the pipeline, not bolted onto screens afterwards.' },
+  { icon: 'rocket', accent: 'cyan', t: 'Shipped, not demoed', d: 'CI/CD, environments, documentation and real users. A product is done when people use it.' },
+  { icon: 'wrench', accent: 'magenta', t: 'Built to be maintained', d: 'Readable code, consistent patterns and clear docs, so the next engineer can move fast too.' },
+];
+
+const work = roles;
+
+const jsonLd = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${site.url}/#profile`,
+    url: site.url,
+    name: `${site.name}: ${site.role}`,
+    description: site.summary,
+    inLanguage: 'en',
+    dateModified: site.updated,
+    mainEntity: { '@id': `${site.url}/#person` },
+  },
+  {
+    '@type': 'ItemList',
+    name: 'Selected case studies',
+    itemListElement: caseStudies.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: `${site.url}/projects/${p.slug}`,
+      name: p.title,
+    })),
+  },
+  faqPage(faq, '/'),
+];
+---
+<Base type="profile" jsonLd={jsonLd}>
+  <Hero />
+
+  <!-- About / summary (quotable) -->
+  <section class="section intro-section">
+    <div class="wrap intro">
+      <div class="reveal">
+        <span class="eyebrow">About me</span>
+        <h2>A .NET engineer who owns the whole product lifecycle.</h2>
+      </div>
+      <div class="reveal intro-text">
+        <p class="summary">{site.summary}</p>
+        <p>
+          I’ve designed and delivered POS, stock, SMS and barcode systems, an integrated payroll &amp; HRMS platform, a VB6-to-C#
+          migration, a Flutter parking app, and the backends for a multi-tenant ERP, delivery and service-station platforms. Independently, I built
+          FindTeachers.lk with its online LMS, I’m building ShiftDotNet, an AI agent that migrates VB6 to .NET, and I published
+          research on blockchain-based digital identity.
+        </p>
+        <a class="link-arrow" href="/about">More about me <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <BlueprintStage />
+
+  <!-- Expertise -->
+  <section class="section">
+    <div class="wrap">
+      <header class="shead center reveal">
+        <span class="eyebrow">What I build with .NET</span>
+        <h2>.NET at the core, full-stack around it.</h2>
+        <p>Pick an area to see the work, the tools and how I approach it.</p>
+      </header>
+      <div class="grid-3 xp">
+        {expertise.map((e, i) => (
+          <a href={`/expertise/${e.slug}`} class={`card reveal accent-${e.accent} ${i === 0 ? 'lead-card' : ''}`}>
+            <span class="icon-tile"><Icon name={e.icon} /></span>
+            <h3>{e.title}</h3>
+            <p>{e.short}</p>
+            <span class="link-arrow">Explore {e.title} <Icon name="arrow" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected work -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <header class="shead-row reveal">
+        <div class="shead">
+          <span class="eyebrow">Selected work</span>
+          <h2>Systems I designed, then shipped.</h2>
+          <p>Case studies start where I start: the architecture. Then the decisions, the build and the outcome.</p>
+        </div>
+        <a class="btn btn-secondary" href="/projects">View all {projects.length} projects <Icon name="arrow" /></a>
+      </header>
+      <div class="grid-2 rail-mobile" aria-label="Case studies">
+        {caseStudies.map((p) => <div class="reveal"><ProjectCard project={p} /></div>)}
+      </div>
+      <p class="rail-hint" aria-hidden="true">Swipe for more case studies <Icon name="arrow" /></p>
+    </div>
+  </section>
+
+  <!-- AI & blockchain -->
+  <section class="section ai" aria-labelledby="ai-h">
+    <div class="wrap">
+      <div class="ai-head reveal">
+        <div class="shead">
+          <span class="eyebrow">Engineering in the AI era</span>
+          <h2 id="ai-h">AI agents in my workflow, and in the products I build.</h2>
+          <p>Hands-on with AI agents and LLM integration, with the engineering discipline to keep them correct.</p>
+        </div>
+        <ul class="tools" aria-label="AI development tools I use">
+          {aiTools.map((t) => <li><Icon name="bot" />{t}</li>)}
+        </ul>
+      </div>
+      <div class="grid-3">
+        {aiCards.map((c) => (
+          <div class={`card ai-card reveal accent-${c.accent}`}>
+            <span class="icon-tile"><Icon name={c.icon} /></span>
+            <h3>{c.t}</h3>
+            <p>{c.d}</p>
+            {c.href && <a class="link-arrow" href={c.href}>{c.cta} <Icon name="arrow" /></a>}
+          </div>
+        ))}
+      </div>
+      <p class="ai-more reveal"><a class="link-arrow" href="/expertise/ai-integration-agents">AI integration &amp; agents: what I deliver <Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="section">
+    <div class="wrap">
+      <header class="shead center reveal">
+        <span class="eyebrow">How I work</span>
+        <h2>Engineering principles I don’t compromise on.</h2>
+      </header>
+      <div class="grid-4">
+        {principles.map((p) => (
+          <div class={`card reveal accent-${p.accent}`}>
+            <span class="icon-tile"><Icon name={p.icon} /></span>
+            <h3>{p.t}</h3>
+            <p>{p.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stack -->
+  <section class="section section-tint">
+    <div class="wrap">
+      <header class="shead reveal">
+        <span class="eyebrow">Tech stack</span>
+        <h2>.NET first, and the tools around it.</h2>
+      </header>
+      <div class="stack rail-mobile" aria-label="Tech stack by layer">
+        {stack.map((s) => (
+          <div class={`card srow reveal accent-${s.accent} ${s.primary ? 'primary' : ''}`}>
+            <div class="sh">
+              <span class="icon-tile"><Icon name={s.icon} /></span>
+              <h3>{s.layer}</h3>
+            </div>
+            <ul class="tags">{s.items.map((i) => <li class={s.primary ? 'dotnet' : undefined}>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <p class="rail-hint" aria-hidden="true">Swipe through the stack <Icon name="arrow" /></p>
+    </div>
+  </section>
+
+  <!-- Certifications -->
+  <section class="section section-alt" aria-labelledby="cert-h">
+    <div class="wrap">
+      <header class="shead-row reveal">
+        <div class="shead">
+          <span class="eyebrow">Certifications &amp; learning</span>
+          <h2 id="cert-h">Verified, and always learning.</h2>
+          <p>Certifications, badges and courses across AI, cloud, developer tooling and design.</p>
+        </div>
+        <a class="btn btn-secondary" href="/education#certifications">All certifications <Icon name="arrow" /></a>
+      </header>
+      <div class="grid-2">
+        {sortedCredentials.slice(0, 4).map((c) => <div class="reveal"><CredentialCard credential={c} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section class="section">
+    <div class="wrap xp-grid">
+      <header class="shead reveal">
+        <span class="eyebrow">Career journey</span>
+        <h2>Experience built in production.</h2>
+        <p>From retail counters to multi-tenant APIs: each system has sharpened how I architect, deliver and collaborate.</p>
+        <a class="link-arrow" href="/experience">Full experience <Icon name="arrow" /></a>
+      </header>
+      <ol class="timeline">
+        {work.map((r) => (
+          <li class="reveal">
+            {r.logo ? <OrgLogo src={r.logo} name={r.org} size={48} /> : <span class="icon-tile accent-purple"><Icon name={r.kind === 'work' ? 'briefcase' : 'book'} /></span>}
+            <div>
+              <p class="when">{r.period}{!r.end && <span class="badge">Current</span>}</p>
+              <h3>{r.title}</h3>
+              <p class="org">{r.org}</p>
+              <p class="desc">{r.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand />
+
+  <!-- FAQ: last section, directly above the footer -->
+  <section class="section section-alt" id="faq">
+    <div class="wrap faq-grid">
+      <header class="shead reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Frequently asked questions</h2>
+        <p>Quick answers for recruiters, hiring managers and clients.</p>
+      </header>
+      <div class="reveal"><Faq items={faq} /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 5vw, 72px);
+  }
+  .intro h2 {
+    margin-top: 12px;
+    font-size: clamp(30px, 3.8vw, 42px);
+  }
+  .intro-text {
+    display: grid;
+    gap: 16px;
+    color: var(--text-2);
+    font-size: 17.5px;
+  }
+  .summary {
+    font-size: clamp(19px, 1.8vw, 22px);
+    line-height: 1.5;
+    color: var(--text);
+  }
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .xp .card .link-arrow {
+    margin-top: auto;
+    padding-top: 6px;
+    color: var(--accent);
+  }
+  .lead-card {
+    background: linear-gradient(160deg, var(--surface-tint), var(--card) 70%);
+  }
+
+  .ai {
+    background:
+      radial-gradient(60rem 30rem at 100% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%),
+      var(--surface-tint);
+    border-block: 1px solid var(--border);
+  }
+  .ai-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-bottom: clamp(32px, 5vw, 48px);
+  }
+  .ai-head .shead {
+    margin-bottom: 0;
+    max-width: 720px;
+  }
+  .tools {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tools li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .tools :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--primary);
+  }
+  .ai-card .link-arrow {
+    margin-top: auto;
+    padding-top: 6px;
+    color: var(--accent);
+  }
+  .ai-more {
+    margin-top: 28px;
+    text-align: center;
+  }
+  .shead-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: clamp(36px, 5vw, 56px);
+  }
+  .shead-row .shead {
+    margin-bottom: 0;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .srow.primary {
+    grid-column: 1 / -1;
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  }
+  .sh {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sh h3 {
+    font-size: 18px;
+  }
+  @media (max-width: 760px) {
+    .stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .xp-grid,
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(24px, 5vw, 72px);
+    align-items: start;
+  }
+  .xp-grid .shead,
+  .faq-grid .shead {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .timeline li {
+    display: flex;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--card);
+  }
+  .timeline .icon-tile {
+    flex: none;
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .timeline h3 {
+    margin-top: 4px;
+    font-size: 20px;
+  }
+  .org {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .desc {
+    margin-top: 8px;
+    color: var(--text-2);
+    font-size: 16px;
+  }
+  @media (max-width: 860px) {
+    .xp-grid,
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .xp-grid .shead,
+    .faq-grid .shead {
+      position: static;
+    }
+  }
+  @media (max-width: 480px) {
+    .timeline li {
+      flex-direction: column;
+    }
+  }
+
+  /* ── Phones only ── */
+  @media (max-width: 640px) {
+    .intro {
+      gap: 16px;
+    }
+    .intro-text {
+      gap: 14px;
+    }
+    /* Expertise: the whole card is the link, so the "Explore …" line becomes a corner arrow. */
+    .xp .card {
+      padding-right: 44px;
+    }
+    .xp .card .link-arrow {
+      display: none;
+    }
+    .xp .card::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      width: 9px;
+      height: 9px;
+      border-top: 2px solid var(--accent);
+      border-right: 2px solid var(--accent);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .xp .card p {
+      font-size: 15px;
+    }
+    .shead-row {
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+    .shead-row .btn {
+      width: 100%;
+    }
+    .ai-head {
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .tools {
+      gap: 8px;
+    }
+    .tools li {
+      padding: 7px 12px;
+      font-size: 14.5px;
+    }
+    .ai-more {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .stack {
+      grid-template-columns: none;
+      gap: 14px;
+    }
+    .srow.primary {
+      grid-column: auto;
+    }
+    .timeline li {
+      flex-direction: row;
+      padding: 18px;
+      gap: 14px;
+    }
+    .timeline h3 {
+      font-size: 18px;
+    }
+    .timeline .desc {
+      font-size: 15px;
+    }
+  }
+</style>

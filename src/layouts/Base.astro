@@ -1,0 +1,181 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, knowsAbout } from '../data/site';
+import { credentials } from '../data/certifications';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: Record<string, unknown>[];
+  published?: string;
+  modified?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = site.summary,
+  image = '/og.png',
+  type = 'website',
+  jsonLd = [],
+  published,
+  modified = site.updated,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}: .NET Full-Stack Software Engineer, Sri Lanka`;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(path, site.url).href;
+const ogImage = new URL(image, site.url).href;
+
+const person = {
+  '@type': 'Person',
+  '@id': `${site.url}/#person`,
+  name: site.name,
+  givenName: site.givenName,
+  familyName: site.familyName,
+  alternateName: [site.brand, site.handle],
+  url: site.url,
+  image: { '@type': 'ImageObject', url: `${site.url}${site.photo}`, width: 800, height: 1000 },
+  jobTitle: site.role,
+  description: site.summary,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Kandy', addressRegion: 'Central Province', addressCountry: 'LK' },
+  nationality: { '@type': 'Country', name: 'Sri Lanka' },
+  worksFor: { '@type': 'Organization', name: site.company.name },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: site.education.school, sameAs: 'https://www.sjp.ac.lk' },
+  telephone: site.phones[0].tel,
+  hasCredential: [
+    {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'degree',
+      name: site.education.degree,
+      recognizedBy: { '@type': 'CollegeOrUniversity', name: site.education.school },
+    },
+    ...credentials.map((c) => ({
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: c.type === 'course' ? 'certificate' : c.type,
+      name: c.title,
+      ...(c.date ? { dateCreated: c.date } : {}),
+      recognizedBy: { '@type': 'Organization', name: c.issuer },
+      ...(c.url ? { url: c.url } : {}),
+    })),
+  ],
+  hasOccupation: {
+    '@type': 'Occupation',
+    name: 'Software Engineer',
+    occupationLocation: { '@type': 'Country', name: 'Sri Lanka' },
+    skills: knowsAbout.join(', '),
+  },
+  knowsAbout,
+  knowsLanguage: ['English', 'Sinhala'],
+  sameAs: [site.github, site.linkedin],
+};
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    person,
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      alternateName: [site.brand, site.domain],
+      inLanguage: 'en',
+      publisher: { '@id': `${site.url}/#person` },
+    },
+    ...jsonLd,
+  ],
+};
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="author" content={site.name} />
+    <meta name="theme-color" content="#512bd4" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name}: Blog`} href="/rss.xml" />
+    <link rel="alternate" type="text/markdown" title="LLM summary" href="/llms.txt" />
+    <link rel="author" href="/about" />
+    <link rel="me" href={site.github} />
+    <link rel="me" href={site.linkedin} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
+    {type === 'profile' && <meta property="profile:first_name" content={site.givenName} />}
+    {type === 'profile' && <meta property="profile:last_name" content={site.familyName} />}
+    {published && <meta property="article:published_time" content={published} />}
+    {type === 'article' && <meta property="article:modified_time" content={modified} />}
+    {type === 'article' && <meta property="article:author" content={`${site.url}/about`} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        var t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.setAttribute('data-theme', t);
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+            }
+          }
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el, i) => {
+        const parent = el.parentElement;
+        const idx = parent ? Array.prototype.indexOf.call(parent.children, el) : i;
+        (el as HTMLElement).style.transitionDelay = `${Math.min(idx, 6) * 60}ms`;
+        io.observe(el);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

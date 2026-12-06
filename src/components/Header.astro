@@ -1,0 +1,367 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+import { expertise } from '../data/expertise';
+
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const links = [
+  { href: '/about', label: 'About' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/education', label: 'Education' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/blog', label: 'Blog' },
+];
+const active = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="hdr">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <Logo size={38} class="mark" />
+      <span class="who">
+        <strong>{site.name}</strong>
+        <span>.NET Software Engineer</span>
+      </span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+        {links.slice(0, 4).map((l) => (
+          <li><a href={l.href} aria-current={active(l.href) ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+        <li class="has-menu">
+          <button type="button" class="menu-btn" aria-expanded="false" aria-controls="expertise-menu" data-active={active('/expertise') ? 'true' : undefined}>
+            Expertise <Icon name="chevron" />
+          </button>
+          <ul class="submenu" id="expertise-menu">
+            {expertise.map((e) => (
+              <li>
+                <a href={`/expertise/${e.slug}`} class={`accent-${e.accent}`}>
+                  <span class="icon-tile sm"><Icon name={e.icon} /></span>
+                  <span><strong>{e.title}</strong><small>{e.short}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li><a href="/blog" aria-current={active('/blog') ? 'page' : undefined}>Blog</a></li>
+        <li class="only-mobile"><a href="/contact" aria-current={active('/contact') ? 'page' : undefined}>Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="tools">
+      <button class="icon-btn theme" type="button" aria-label="Switch to dark theme">
+        <Icon name="moon" class="i-moon" />
+        <Icon name="sun" class="i-sun" />
+      </button>
+      <a class="btn btn-primary cta" href="/contact">Let’s talk</a>
+      <button class="icon-btn burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+  }
+  /* Blur lives on a pseudo-layer: backdrop-filter on .hdr itself would trap the fixed mobile nav inside the header box. */
+  .hdr::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: var(--header-h);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+    flex: none;
+  }
+  /* Logo is a child component, so its class needs :global to match. */
+  .brand :global(.mark) {
+    flex: none;
+    display: block;
+    border-radius: 10px;
+    transition: transform 0.2s ease;
+  }
+  .brand:hover :global(.mark) {
+    transform: rotate(-4deg);
+  }
+  .who {
+    display: grid;
+    line-height: 1.2;
+  }
+  .who strong {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .who span {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .nav {
+    margin-left: auto;
+  }
+  .nav > ul {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav > ul > li > a,
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--text-2);
+    font: 500 15px/1 var(--font-sans);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nav > ul > li > a:hover,
+  .menu-btn:hover,
+  .nav a[aria-current='page'],
+  .menu-btn[data-active] {
+    color: var(--text);
+    background: var(--primary-soft);
+  }
+  .nav a[aria-current='page'],
+  .menu-btn[data-active] {
+    color: var(--primary);
+  }
+  .menu-btn :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s ease;
+  }
+  .menu-btn[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
+  }
+  .has-menu {
+    position: relative;
+  }
+  .submenu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    width: 380px;
+    transform: translateX(-50%);
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-hover);
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] + .submenu {
+    display: block;
+  }
+  .submenu a {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border-radius: var(--r-sm);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .submenu a:hover {
+    background: var(--surface);
+  }
+  .submenu strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .submenu small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .icon-tile.sm {
+    width: 36px;
+    height: 36px;
+    flex: none;
+  }
+  .icon-tile.sm :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .icon-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .icon-btn :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .icon-btn :global(.i-sun),
+  .icon-btn :global(.i-close) {
+    display: none;
+  }
+  :global([data-theme='dark']) .icon-btn :global(.i-sun) {
+    display: block;
+  }
+  :global([data-theme='dark']) .icon-btn :global(.i-moon) {
+    display: none;
+  }
+  .cta {
+    min-height: 40px;
+    padding: 8px 18px;
+    font-size: 15px;
+  }
+  .burger,
+  .only-mobile {
+    display: none;
+  }
+
+  @media (max-width: 1060px) {
+    .who span {
+      display: none;
+    }
+  }
+  @media (max-width: 920px) {
+    .burger {
+      display: grid;
+    }
+    .only-mobile {
+      display: block;
+    }
+    .nav {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      margin: 0;
+      padding: 16px var(--gutter) 32px;
+      background: var(--bg);
+      overflow-y: auto;
+      display: none;
+    }
+    .hdr.open .nav {
+      display: block;
+    }
+    .hdr.open :global(.i-open) {
+      display: none;
+    }
+    .hdr.open .icon-btn :global(.i-close) {
+      display: block;
+    }
+    .nav > ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .nav > ul > li > a,
+    .menu-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 17px;
+      justify-content: space-between;
+    }
+    .submenu {
+      position: static;
+      width: auto;
+      transform: none;
+      box-shadow: none;
+      margin: 4px 0 8px;
+    }
+    .tools {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 480px) {
+    .cta {
+      display: none;
+    }
+    .who strong {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const hdr = document.querySelector<HTMLElement>('.hdr')!;
+  const themeBtn = hdr.querySelector<HTMLButtonElement>('.theme')!;
+  const label = () =>
+    themeBtn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  label();
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {}
+    label();
+  });
+
+  const menuBtn = hdr.querySelector<HTMLButtonElement>('.menu-btn')!;
+  const setMenu = (open: boolean) => menuBtn.setAttribute('aria-expanded', String(open));
+  menuBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.has-menu')) setMenu(false);
+  });
+
+  const burger = hdr.querySelector<HTMLButtonElement>('.burger')!;
+  burger.addEventListener('click', () => {
+    const open = !hdr.classList.contains('open');
+    hdr.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (menuBtn.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+    if (hdr.classList.contains('open')) burger.click();
+  });
+</script>

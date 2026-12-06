@@ -1,0 +1,545 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { site, mailto } from '../data/site';
+import { breadcrumbs, faqPage, personRef } from '../lib/schema';
+
+const contactFaq = [
+  { q: 'How quickly do you reply?', a: 'Usually within one working day (Sri Lanka time, GMT+5:30). For anything urgent, call or WhatsApp +94 77 294 8708.' },
+  { q: 'Are you open to full-time roles?', a: 'Yes: on-site in Sri Lanka, fully remote, or with relocation for the right team.' },
+  { q: 'What should I include for a freelance project?', a: 'What you want to build, who will use it, any existing system or stack, your timeline and a rough budget range. A short paragraph is enough to start.' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'ContactPage',
+    url: `${site.url}/contact`,
+    name: `Contact ${site.name}`,
+    mainEntity: {
+      ...personRef,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'hiring and project enquiries',
+        email: site.email,
+        telephone: site.phones.map((p) => p.tel),
+        availableLanguage: ['English', 'Sinhala'],
+        areaServed: 'Worldwide',
+      },
+    },
+  },
+  faqPage(contactFaq, '/contact'),
+  breadcrumbs([{ name: 'Contact', path: '/contact' }]),
+];
+---
+<Base
+  title="Contact: Hire a .NET Software Engineer"
+  description={`Contact ${site.name}, a .NET full-stack software engineer in ${site.location}, about full-time roles (on-site, remote or relocation) and freelance projects.`}
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Contact' }]}
+    eyebrow="Let’s talk"
+    title="Have a product, platform or role in mind?"
+    lede="Tell me what you’re building. I reply within one working day."
+  />
+
+  <section class="section">
+    <div class="wrap layout">
+      <form class="card form" id="contact-form" action="/api/contact" method="post" novalidate>
+        <h2>Send a message</h2>
+        <p class="hint">Your message goes straight to my inbox. I’ll reply to the email address you enter.</p>
+        <div class="row">
+          <div class="field">
+            <label for="name">Your name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="name-err" />
+            <p class="err" id="name-err" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="email">Your email <span aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="email-err" />
+            <p class="err" id="email-err" role="alert"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="company">Company <span class="opt">(optional)</span></label>
+          <input id="company" name="company" type="text" autocomplete="organization" maxlength="120" />
+        </div>
+        <!-- Honeypot: hidden from people, filled in by bots -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Leave this empty</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <fieldset class="field">
+          <legend>What is this about? <span aria-hidden="true">*</span></legend>
+          <div class="radios">
+            <label><input type="radio" name="topic" value="Full-time role" checked /> Full-time role</label>
+            <label><input type="radio" name="topic" value="Freelance project" /> Freelance project</label>
+            <label><input type="radio" name="topic" value="Something else" /> Something else</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="message">Message <span aria-hidden="true">*</span></label>
+          <textarea id="message" name="message" rows="6" maxlength="5000" required aria-describedby="msg-help msg-err"></textarea>
+          <p class="help" id="msg-help">For projects: what you’re building, users, timeline and budget range.</p>
+          <p class="err" id="msg-err" role="alert"></p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary send" type="submit">
+            <span class="lbl">Send</span>
+            <Icon name="send" class="i-send" />
+            <Icon name="spinner" class="i-spin" />
+          </button>
+        </div>
+        <div class="status" id="form-status" role="status" aria-live="polite" hidden>
+          <span class="ok-icon"><Icon name="check-circle" /></span>
+          <span class="bad-icon"><Icon name="alert" /></span>
+          <p class="status-text"></p>
+        </div>
+      </form>
+
+      <aside class="side">
+        <a class="card ch c-email accent-purple" href={mailto('Enquiry from the website')}>
+          <span class="icon-tile"><Icon name="mail" /></span>
+          <span><strong>Email</strong><span class="v">{site.email}</span></span>
+        </a>
+        <div class="card ch c-phone accent-cyan">
+          <span class="icon-tile"><Icon name="call" /></span>
+          <span>
+            <strong>Phone</strong>
+            <span class="v phones">
+              {site.phones.map((p, i) => (
+                <>
+                  {i > 0 && <span class="sep" aria-hidden="true">|</span>}
+                  <a class="tel" href={`tel:${p.tel}`}>{p.display}</a>
+                </>
+              ))}
+            </span>
+          </span>
+        </div>
+        <a class="card ch c-tile accent-green" href={`${site.whatsapp.url}?text=${encodeURIComponent(`Hi Sandaruwan, I found you on ${site.domain}.`)}`} target="_blank" rel="noopener">
+          <span class="icon-tile"><Icon name="whatsapp" /></span>
+          <span><strong>WhatsApp</strong><span class="v">{site.whatsapp.display}</span></span>
+        </a>
+        <a class="card ch c-tile accent-blue" href={site.linkedin} target="_blank" rel="me noopener">
+          <span class="icon-tile"><Icon name="linkedin" /></span>
+          <span><strong>LinkedIn</strong><span class="v">sandaruwan-rathnayaka</span></span>
+        </a>
+        <a class="card ch c-tile accent-magenta" href={site.github} target="_blank" rel="me noopener">
+          <span class="icon-tile"><Icon name="github" /></span>
+          <span><strong>GitHub</strong><span class="v">@{site.handle}</span></span>
+        </a>
+        <div class="card info c-info">
+          <p><Icon name="pin" /> {site.location}</p>
+          <p><Icon name="clock" /> {site.timezone}</p>
+          <p><span class="dot" aria-hidden="true"></span> {site.availability}</p>
+          <a class="link-arrow" href={site.cv} download><Icon name="download" /> Download CV</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="wrap narrow">
+      <header class="shead"><span class="eyebrow">FAQ</span><h2>Before you write</h2></header>
+      <Faq items={contactFaq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .form {
+    gap: 18px;
+    padding: clamp(20px, 4vw, 36px);
+  }
+  .form h2 {
+    font-size: 26px;
+  }
+  .hint {
+    font-size: 15px !important;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  label,
+  legend {
+    font-weight: 600;
+    font-size: 15px;
+    padding: 0;
+  }
+  .opt {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input[type='text'],
+  input[type='email'],
+  textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 var(--font-sans);
+  }
+  input:focus,
+  textarea:focus {
+    outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    border-color: var(--primary);
+  }
+  [aria-invalid='true'] {
+    border-color: #c50f1f !important;
+  }
+  .radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .radios label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .radios label:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .radios input {
+    accent-color: var(--primary);
+  }
+  .help {
+    font-size: 14px !important;
+    color: var(--muted) !important;
+  }
+  .err {
+    font-size: 14px !important;
+    color: #c50f1f !important;
+    min-height: 0;
+  }
+  :global([data-theme='dark']) .err {
+    color: #ff99a4 !important;
+  }
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+  }
+  .send {
+    min-width: 140px;
+  }
+  .send :global(.i-send) {
+    transition: transform 0.2s ease;
+  }
+  .send:hover :global(.i-send) {
+    transform: translate(2px, -2px);
+  }
+  .send :global(.i-spin) {
+    display: none;
+    animation: spin 0.8s linear infinite;
+  }
+  .send[aria-busy='true'] {
+    opacity: 0.8;
+    cursor: progress;
+  }
+  .send[aria-busy='true'] :global(.i-send) {
+    display: none;
+  }
+  .send[aria-busy='true'] :global(.i-spin) {
+    display: inline-block;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--r-sm);
+    border: 1px solid;
+  }
+  .status[hidden] {
+    display: none;
+  }
+  .status :global(svg) {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .status-text {
+    font-size: 15.5px !important;
+    color: var(--text) !important;
+  }
+  .status.ok {
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+    border-color: color-mix(in srgb, var(--success) 45%, transparent);
+    color: var(--success);
+  }
+  .status.bad {
+    background: color-mix(in srgb, #c50f1f 8%, transparent);
+    border-color: color-mix(in srgb, #c50f1f 40%, transparent);
+    color: #c50f1f;
+  }
+  :global([data-theme='dark']) .status.bad {
+    color: #ff99a4;
+  }
+  .status.ok .bad-icon,
+  .status.bad .ok-icon {
+    display: none;
+  }
+  .status-text a {
+    color: inherit;
+    font-weight: 600;
+  }
+  .side {
+    display: grid;
+    gap: 12px;
+  }
+  .ch {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+  }
+  .ch strong {
+    display: block;
+  }
+  .v {
+    display: block;
+    color: var(--text-2);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .sep {
+    color: var(--muted);
+  }
+  a.tel {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  a.tel:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  /* WhatsApp brand green, kept AA-compliant on both themes */
+  .accent-green {
+    --accent: #128c4a;
+  }
+  :global([data-theme='dark']) .accent-green {
+    --accent: #3ccf7e;
+  }
+  .info p {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15.5px;
+  }
+  .info :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    color: var(--primary);
+  }
+  .dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin: 7px 4px 0;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .narrow {
+    max-width: 900px;
+  }
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 560px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    .send {
+      flex: 1;
+    }
+  }
+
+  /* Phones: one-tap channels first (email, phone, then WhatsApp / LinkedIn / GitHub as a row of tiles),
+     then the form, then location and CV. */
+  @media (max-width: 640px) {
+    .layout {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .side {
+      display: contents;
+    }
+    .c-email,
+    .c-phone {
+      grid-column: 1 / -1;
+      order: 1;
+      padding: 14px 16px;
+    }
+    .c-tile {
+      order: 2;
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .c-tile .v {
+      display: none;
+    }
+    .c-tile .icon-tile {
+      width: 40px;
+      height: 40px;
+      margin: 0;
+    }
+    .c-tile > * {
+      grid-column: auto;
+    }
+    .form {
+      grid-column: 1 / -1;
+      order: 3;
+      margin-top: 14px;
+    }
+    .c-info {
+      grid-column: 1 / -1;
+      order: 4;
+    }
+    .form h2 {
+      font-size: 23px;
+    }
+  }
+</style>
+
+<script define:vars={{ email: site.email, domain: site.domain }}>
+  // Posts the message to /api/contact (server/contact-mailer), which emails it to the inbox.
+  // If the service can't be reached, the visitor gets a ready-made email link as a fallback.
+  const form = document.getElementById('contact-form');
+  const btn = form.querySelector('.send');
+  const status = document.getElementById('form-status');
+  const statusText = status.querySelector('.status-text');
+  const startedAt = Date.now();
+  const field = (n) => form.elements.namedItem(n);
+  const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const setError = (el, errId, msg) => {
+    el.setAttribute('aria-invalid', String(!!msg));
+    document.getElementById(errId).textContent = msg || '';
+    return !msg;
+  };
+  const show = (kind, html) => {
+    status.hidden = false;
+    status.className = `status ${kind}`;
+    statusText.innerHTML = html;
+  };
+  const fallbackLink = (data) => {
+    const subject = `[${domain}] ${data.topic}: ${data.name}${data.company ? ' (' + data.company + ')' : ''}`;
+    const body = `${data.message}\n\n${data.name}${data.company ? '\n' + data.company : ''}\n\n---\nSent from the contact form on ${domain}`;
+    return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    const name = field('name');
+    const mail = field('email');
+    const msg = field('message');
+    const okName = setError(name, 'name-err', name.value.trim() ? '' : 'Please enter your name so I know who to reply to.');
+    const okMail = setError(mail, 'email-err', EMAIL_RE.test(mail.value.trim()) ? '' : 'Please enter a valid email address so I can reply.');
+    const okMsg = setError(msg, 'msg-err', msg.value.trim() ? '' : 'Please write a short message, even one sentence is fine.');
+    if (!okName) return name.focus();
+    if (!okMail) return mail.focus();
+    if (!okMsg) return msg.focus();
+
+    const data = {
+      name: name.value.trim(),
+      email: mail.value.trim(),
+      company: field('company').value.trim(),
+      topic: form.querySelector('input[name="topic"]:checked').value,
+      message: msg.value.trim(),
+      website: field('website').value,
+      elapsed: Date.now() - startedAt,
+    };
+
+    btn.setAttribute('aria-busy', 'true');
+    btn.querySelector('.lbl').textContent = 'Sending…';
+    status.hidden = true;
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        form.reset();
+        show('ok', `Thanks, ${esc(data.name.split(' ')[0])}. Your message is in my inbox and I’ll reply to <strong>${esc(data.email)}</strong> within one working day.`);
+        return;
+      }
+      if (out.errors) {
+        if (out.errors.name) setError(name, 'name-err', out.errors.name);
+        if (out.errors.email) setError(mail, 'email-err', out.errors.email);
+        if (out.errors.message) setError(msg, 'msg-err', out.errors.message);
+        show('bad', 'Please check the highlighted fields and try again.');
+        return;
+      }
+      throw new Error(out.error || `HTTP ${res.status}`);
+    } catch {
+      show('bad', `Sorry, the message couldn’t be sent just now. <a href="${esc(fallbackLink(data))}">Send it from your email app instead</a>, or write to ${email}.`);
+    } finally {
+      btn.setAttribute('aria-busy', 'false');
+      btn.querySelector('.lbl').textContent = 'Send';
+    }
+  });
+</script>

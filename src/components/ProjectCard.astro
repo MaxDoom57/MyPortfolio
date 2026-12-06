@@ -1,0 +1,110 @@
+---
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}
+const { project: p, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const iconFor: Record<string, string> = {
+  'API & Backend': 'server',
+  AI: 'sparkle',
+  Desktop: 'monitor',
+  Web: 'code',
+  Mobile: 'phone',
+  Research: 'book',
+};
+const href = p.caseStudy ? `/projects/${p.slug}` : undefined;
+const dotnetTech = /(C#|\.NET|ASP\.NET|EF Core|WPF|MAUI|Blazor)/;
+---
+<article class={`card pcard accent-${p.accent} ${href ? 'hoverable' : ''}`} data-cats={p.categories.join('|')}>
+  <div class="top">
+    <span class="icon-tile"><Icon name={iconFor[p.categories[0]]} /></span>
+    <span class="meta">
+      <span>{p.categories[0]}</span>
+      {p.caseStudy && <span class="badge">{p.status ?? 'Case study'}</span>}
+      {p.dotnet && <span class="net">.NET</span>}
+    </span>
+  </div>
+  <p class="role">{p.scope === 'End-to-end' ? 'Designed & built end-to-end' : 'Backend engineer'} · {p.kind}</p>
+  <H class="title">
+    {href ? <a href={href} class="stretch">{p.title}</a> : p.title}
+  </H>
+  <p class="sum">{p.summary}</p>
+  <ul class="tags">
+    {p.stack.slice(0, 5).map((s) => <li class={dotnetTech.test(s) ? 'dotnet' : undefined}>{s}</li>)}
+    {p.stack.length > 5 && <li>+{p.stack.length - 5}</li>}
+  </ul>
+  {href ? (
+    <span class="link-arrow more" aria-hidden="true">Read the case study <Icon name="arrow" /></span>
+  ) : (
+    <span class="conf">Client work · details confidential</span>
+  )}
+</article>
+
+<style>
+  .pcard {
+    height: 100%;
+    border-top: 3px solid var(--accent);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .net {
+    font: 600 12px/1 var(--font-mono);
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: #512bd4;
+    color: #fff;
+  }
+  .role {
+    margin-top: 4px;
+    font-size: 13px !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--primary) !important;
+    text-transform: uppercase;
+  }
+  .title {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+  .title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .sum {
+    flex: 1;
+  }
+  .more {
+    margin-top: 4px;
+    color: var(--primary);
+  }
+  .pcard:hover .more :global(svg) {
+    transform: translateX(3px);
+  }
+  .conf {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>

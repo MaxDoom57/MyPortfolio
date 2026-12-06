@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { expertise } from '../../data/expertise';
+import { breadcrumbs, personRef } from '../../lib/schema';
+
+const jsonLd = [
+  {
+    '@type': 'OfferCatalog',
+    name: `Software engineering services by ${site.name}`,
+    provider: personRef,
+    itemListElement: expertise.map((e) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: e.seoTitle, url: `${site.url}/expertise/${e.slug}`, description: e.short },
+    })),
+  },
+  breadcrumbs([{ name: 'Expertise', path: '/expertise' }]),
+];
+---
+<Base
+  title=".NET, Full-Stack & Mobile Expertise"
+  description={`Software engineering expertise of ${site.name}: .NET and ASP.NET Core development, APIs and microservices, POS/ERP/HRMS business systems, React/Next.js and Flutter.`}
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Expertise' }]}
+    eyebrow="Software engineering services"
+    title=".NET at the core, full-stack around it."
+    lede="I design and deliver production software across back-end, desktop, web and mobile, all built on C# and .NET. Pick an area to see what I deliver, the tools I use and related projects."
+  />
+  <section class="section">
+    <div class="wrap grid-2">
+      {expertise.map((e) => (
+        <a class={`card reveal accent-${e.accent}`} href={`/expertise/${e.slug}`}>
+          <span class="icon-tile"><Icon name={e.icon} /></span>
+          <h2 class="t">{e.seoTitle}</h2>
+          <p>{e.short}</p>
+          <ul class="tags">{e.tech.slice(0, 6).map((t) => <li>{t}</li>)}</ul>
+          <span class="link-arrow">Explore {e.title} <Icon name="arrow" /></span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+
+<style>
+  .t {
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .link-arrow {
+    margin-top: auto;
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,345 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import OrgLogo from '../components/OrgLogo.astro';
+import { site, stack } from '../data/site';
+import { roles } from '../data/experience';
+import { projects } from '../data/projects';
+import { breadcrumbs } from '../lib/schema';
+
+const work = roles.filter((r) => r.kind === 'work');
+const other = roles.filter((r) => r.kind !== 'work');
+const researchSite = projects.find((p) => p.slug === 'sl-digital-identity')?.website;
+
+const jsonLd = [
+  {
+    '@type': 'ProfilePage',
+    url: `${site.url}/experience`,
+    name: `Experience: ${site.name}`,
+    mainEntity: {
+      '@id': `${site.url}/#person`,
+      hasOccupation: work.map((r) => ({
+        '@type': 'Role',
+        roleName: r.title,
+        startDate: r.start,
+        ...(r.end ? { endDate: r.end } : {}),
+        description: r.summary,
+      })),
+    },
+  },
+  breadcrumbs([{ name: 'Experience', path: '/experience' }]),
+];
+---
+<Base
+  title="Experience: .NET Software Engineer"
+  description={`Work experience of ${site.name}: .NET Software Engineer building business systems, ERP and service APIs since ${site.company.since}, plus published blockchain research.`}
+  type="profile"
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Experience' }]}
+    eyebrow="Career journey"
+    title="Experience built in production."
+    lede="What I’ve built, where, and with which tools, mostly on .NET and mostly end-to-end."
+  >
+    <div class="head-actions btn-row">
+      <a class="btn btn-primary" href={site.cv} download><Icon name="download" /> Download CV (PDF)</a>
+      <a class="btn btn-secondary" href={site.linkedin} target="_blank" rel="me noopener"><Icon name="linkedin" /> LinkedIn</a>
+    </div>
+  </PageHead>
+
+  <section class="section">
+    <div class="wrap layout">
+      <div>
+        <h2 class="h">Work</h2>
+        <ol class="tl">
+          {work.map((r) => (
+            <li class="reveal">
+              <span class="node" aria-hidden="true"><Icon name="briefcase" /></span>
+              <article class="card">
+                <header class="rhead">
+                  {r.logo && <OrgLogo src={r.logo} name={r.org} />}
+                  <div>
+                    <p class="when"><Icon name="calendar" /> {r.period} {!r.end && <span class="badge">Current</span>}</p>
+                    <h3>{r.title}</h3>
+                    <p class="org">{r.org} · {r.place}</p>
+                  </div>
+                </header>
+                <p class="sum">{r.summary}</p>
+                <ul class="pts">{r.points.map((pt) => <li><Icon name="check" />{pt}</li>)}</ul>
+                {r.tech && <ul class="tags">{r.tech.map((t) => <li class={/(C#|\.NET|ASP|EF|WPF|Windows Forms)/.test(t) ? 'dotnet' : undefined}>{t}</li>)}</ul>}
+              </article>
+            </li>
+          ))}
+        </ol>
+
+        <h2 class="h">Research</h2>
+        <ol class="tl">
+          {other.map((r) => (
+            <li class="reveal">
+              <span class="node" aria-hidden="true"><Icon name="book" /></span>
+              <article class="card">
+                <header class="rhead">
+                  {r.logo && <OrgLogo src={r.logo} name={r.org} />}
+                  <div>
+                    <p class="when"><Icon name="calendar" /> {r.period}</p>
+                    <h3>{r.title}</h3>
+                    <p class="org">{r.org}</p>
+                  </div>
+                </header>
+                <p class="sum">{r.summary}</p>
+                {r.points.length > 0 && <ul class="pts">{r.points.map((pt) => <li><Icon name="check" />{pt}</li>)}</ul>}
+                {r.tech && <ul class="tags">{r.tech.map((t) => <li>{t}</li>)}</ul>}
+                <div class="links">
+                  <a class="link-arrow" href="/projects/sl-digital-identity">Read the case study <Icon name="arrow" /></a>
+                  {researchSite && <a class="link-arrow" href={researchSite.url} target="_blank" rel="noopener">Research website <Icon name="external" /></a>}
+                </div>
+              </article>
+            </li>
+          ))}
+        </ol>      </div>
+
+      <aside class="side">
+        <div class="card">
+          <h2 class="sh">At a glance</h2>
+          <dl class="kv">
+            <div><dt>Current role</dt><dd>Software Engineer, {site.company.name}</dd></div>
+            <div><dt>Main stack</dt><dd>C#, .NET, ASP.NET Core, React, Flutter, SQL Server, Azure</dd></div>
+            <div><dt>Also</dt><dd>AI agent integration, blockchain (Hyperledger Fabric)</dd></div>
+            <div><dt>Location</dt><dd>{site.location} ({site.timezone})</dd></div>
+            <div><dt>Open to</dt><dd>{site.availability}</dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <h2 class="sh">Core skills</h2>
+          {stack.slice(0, 3).map((s) => (
+            <div class="sk">
+              <p>{s.layer}</p>
+              <ul class="tags">{s.items.slice(0, 6).map((i) => <li class={s.primary ? 'dotnet' : undefined}>{i}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .h {
+    font-size: 26px;
+    margin-bottom: 24px;
+  }
+  .tl + .h {
+    margin-top: 48px;
+  }
+  .tl {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+    position: relative;
+  }
+  .tl::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+  /* Direct children only: a plain `.tl li` also hit the tech chips and squeezed them. */
+  .tl > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rhead {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .rhead > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .card .tags {
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .tags li {
+    white-space: nowrap;
+  }
+  /* Phones: no timeline rail, so the cards get the full width; logo stays beside the title. */
+  @media (max-width: 640px) {
+    .head-actions {
+      margin-top: 22px;
+    }
+    .tl::before {
+      display: none;
+    }
+    .tl > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .node {
+      display: none;
+    }
+    .tl .card {
+      padding: 18px;
+    }
+    .rhead {
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .rhead :global(.org-logo) {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+    }
+    .card h3 {
+      font-size: 19px;
+    }
+    .sum {
+      font-size: 16px !important;
+    }
+    .pts li {
+      font-size: 15px;
+    }
+    .h {
+      font-size: 23px;
+      margin-bottom: 16px;
+    }
+    .tl + .h {
+      margin-top: 36px;
+    }
+  }
+  .node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .node.muted {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .node :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .dashed {
+    border-style: dashed;
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px !important;
+    color: var(--muted) !important;
+  }
+  .when :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .card h3 {
+    font-size: 22px;
+  }
+  .org {
+    color: var(--primary) !important;
+    font-weight: 600;
+  }
+  .sum {
+    font-size: 16.5px !important;
+  }
+  .pts {
+    list-style: none;
+    margin: 4px 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .pts li {
+    display: flex;
+    gap: 10px;
+    color: var(--text-2);
+    font-size: 15.5px;
+  }
+  .pts :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    color: var(--success);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    gap: 16px;
+  }
+  .sh {
+    font-size: 18px;
+  }
+  .kv {
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .kv dt {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .kv dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+  }
+  .sk p {
+    font-size: 14px !important;
+    font-weight: 600;
+    color: var(--text) !important;
+    margin-bottom: 8px;
+  }
+  .sk + .sk {
+    margin-top: 6px;
+  }
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

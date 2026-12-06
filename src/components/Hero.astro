@@ -1,0 +1,318 @@
+﻿---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import portrait from '../assets/portrait.jpg';
+import { site } from '../data/site';
+---
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap grid">
+    <div class="copy">
+      <p class="kicker">{site.role}</p>
+      <h1>From blueprint <span class="hl">to production.</span></h1>
+      <p class="lede">
+        I’m <strong>{site.name}</strong>. I design and ship production business systems on
+        <strong>.NET</strong>, from the architecture and data model to a deployed product, with
+        C#, ASP.NET Core, React and Flutter, and AI agents built into the workflow.
+      </p>
+      <ul class="tags hero-tags" aria-label="Core stack">
+        <li class="dotnet">C# · .NET</li>
+        <li class="dotnet">ASP.NET Core</li>
+        <li class="dotnet">React · Next.js</li>
+        <li class="dotnet">Flutter</li>
+        <li>SQL Server</li>
+        <li>Azure</li>
+        <li>AI agents</li>
+      </ul>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/projects">Explore my work <Icon name="arrow" /></a>
+        <a class="btn btn-secondary" href="/contact">Start a conversation</a>
+        <a class="btn-text" href={site.cv} download><Icon name="download" /> Download CV</a>
+      </div>
+      <ul class="meta" aria-label="Profiles">
+        <li><Icon name="pin" />{site.location}</li>
+        <li><a href={site.github} rel="me noopener" target="_blank"><Icon name="github" />GitHub</a></li>
+        <li><a href={site.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" />LinkedIn</a></li>
+      </ul>
+    </div>
+
+    <figure class="portrait">
+      <div class="ring" aria-hidden="true"></div>
+      <div class="photo">
+        <Image src={portrait} alt={`${site.name}, .NET full-stack software engineer`} widths={[360, 560, 760]} sizes="(max-width: 900px) 70vw, 460px" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="chip chip-a">
+        <span class="icon-tile accent-purple"><Icon name="server" /></span>
+        <span><strong>.NET first</strong><small>C# · ASP.NET Core · EF Core</small></span>
+      </div>
+      <div class="chip chip-b">
+        <span class="icon-tile accent-cyan"><Icon name="sparkle" /></span>
+        <span><strong>AI agents</strong><small>Claude Code · Antigravity · Codex</small></span>
+      </div>
+      <div class="chip chip-c">
+        <span class="icon-tile accent-magenta"><Icon name="book" /></span>
+        <span><strong>Published</strong><small>blockchain identity research</small></span>
+      </div>
+      <figcaption class="sr-only">{site.name} in {site.location}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(48px, 7vw, 96px) clamp(64px, 8vw, 112px);
+    background: var(--bg);
+  }
+  .glow {
+    position: absolute;
+    inset: -20% -10% auto auto;
+    width: 70vw;
+    height: 70vw;
+    max-width: 900px;
+    max-height: 900px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--grid-line) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+    pointer-events: none;
+  }
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .kicker {
+    margin-top: 0;
+    font-weight: 600;
+    color: var(--primary);
+  }
+  h1 {
+    margin-top: 10px;
+    font-size: clamp(44px, 6.6vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+  .hl {
+    background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--blue)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede {
+    margin-top: 22px;
+    font-size: clamp(18px, 1.6vw, 20px);
+    color: var(--text-2);
+    max-width: 56ch;
+  }
+  .lede strong {
+    color: var(--text);
+  }
+  .hero-tags {
+    margin-top: 22px;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 14px;
+    margin-top: 30px;
+  }
+  .btn-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 8px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .btn-text:hover {
+    color: var(--primary);
+  }
+  .btn-text :global(svg),
+  .meta :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .meta li,
+  .meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .meta a {
+    color: var(--text-2);
+    text-decoration: none;
+    min-height: 32px;
+  }
+  .meta a:hover {
+    color: var(--primary);
+  }
+
+  /* Portrait */
+  .portrait {
+    position: relative;
+    margin: 0 auto;
+    width: min(100%, 460px);
+    aspect-ratio: 1 / 1.1;
+  }
+  .ring {
+    position: absolute;
+    inset: 6% 2% 0 2%;
+    border-radius: 50% 50% var(--r-lg) var(--r-lg);
+    background: linear-gradient(160deg, #512bd4 0%, #311a7f 55%, #190649 100%);
+  }
+  .ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+  .photo {
+    position: absolute;
+    inset: 6% 2% 0 2%;
+    border-radius: 50% 50% var(--r-lg) var(--r-lg);
+    overflow: hidden;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    mix-blend-mode: normal;
+  }
+  .chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px 10px 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-hover);
+    line-height: 1.25;
+  }
+  .chip strong {
+    display: block;
+    font-size: 15px;
+  }
+  .chip small {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .chip .icon-tile {
+    width: 38px;
+    height: 38px;
+  }
+  .chip .icon-tile :global(svg) {
+    width: 19px;
+    height: 19px;
+  }
+  /* Cards sit around the face, never on it: top-left over the hair line, right side at chest height, bottom-left. */
+  .chip-a {
+    left: -10%;
+    top: 14%;
+    --float-delay: 0s;
+  }
+  .chip-b {
+    right: -10%;
+    top: 68%;
+    --float-delay: -2s;
+  }
+  .chip-c {
+    left: -6%;
+    bottom: 4%;
+    --float-delay: -4s;
+  }
+
+  /* Entrance, then a slow independent float per card. */
+  .chip {
+    animation:
+      chip-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+      chip-float 6s ease-in-out 0.6s infinite;
+    animation-delay: 0.15s, var(--float-delay, 0s);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .chip-b { animation-delay: 0.3s, var(--float-delay); }
+  .chip-c { animation-delay: 0.45s, var(--float-delay); }
+  .chip:hover {
+    animation-play-state: paused;
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+  .chip .icon-tile {
+    animation: tile-pulse 6s ease-in-out infinite;
+    animation-delay: var(--float-delay, 0s);
+  }
+  @keyframes chip-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes chip-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+  }
+  @keyframes tile-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, var(--primary)) 0%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent, var(--primary)) 18%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chip,
+    .chip .icon-tile {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .portrait {
+      width: min(80%, 360px);
+      margin-top: 8px;
+    }
+    .chip-a { left: -6%; }
+    .chip-b { right: -8%; }
+  }
+  @media (max-width: 480px) {
+    .chip {
+      padding: 8px 10px 8px 8px;
+    }
+    .chip small {
+      display: none;
+    }
+    .chip-a { left: -10%; top: 18%; }
+    .chip-b { right: -10%; }
+    .chip-c { left: -8%; }
+    .ctas .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

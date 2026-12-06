@@ -1,0 +1,288 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import portrait from '../assets/portrait.jpg';
+import { site } from '../data/site';
+import Gallery from '../components/Gallery.astro';
+import { sortedCredentials, formatDate } from '../data/certifications';
+import { breadcrumbs } from '../lib/schema';
+
+const facts = [
+  { k: 'Full name', v: site.name },
+  { k: 'Online', v: `${site.brand} · @${site.handle}` },
+  { k: 'Role', v: site.role },
+  { k: 'Main stack', v: 'C#, .NET, ASP.NET Core, React, Flutter, SQL Server, Azure' },
+  { k: 'Also', v: 'AI agents & LLM integration, blockchain' },
+  { k: 'Education', v: `${site.education.short}, ${site.education.school}` },
+  { k: 'Based in', v: `${site.location} (${site.timezone})` },
+  { k: 'Languages', v: 'English, Sinhala' },
+  { k: 'Open to', v: 'Full-time (on-site, remote, relocation) and freelance' },
+];
+
+const jsonLd = [
+  {
+    '@type': 'AboutPage',
+    url: `${site.url}/about`,
+    name: `About ${site.name}`,
+    dateModified: site.updated,
+    mainEntity: { '@id': `${site.url}/#person` },
+  },
+  breadcrumbs([{ name: 'About', path: '/about' }]),
+];
+---
+<Base
+  title="About: .NET Full-Stack Software Engineer"
+  description={`About ${site.name} (${site.brand}), a .NET full-stack software engineer from ${site.location} who takes business systems from architecture to production.`}
+  type="profile"
+  jsonLd={jsonLd}
+>
+  <PageHead crumbs={[{ name: 'About' }]} eyebrow="About me" title="I like owning the whole problem." />
+
+  <section class="section">
+    <div class="wrap intro">
+      <div class="story">
+        <p class="summary">{site.summary}</p>
+        <p>
+          I’m completing a {site.education.short} at the {site.education.school}. Online, many people know me as
+          <strong>{site.brand}</strong>.
+        </p>
+        <p>
+          I’ve taken business systems from a blank whiteboard to production: point-of-sale, stock control, an integrated payroll &amp; HRMS platform, SMS,
+          barcode tooling, a VB6-to-C# POS migration and a Flutter parking app. I’ve also engineered backends such as a
+          multi-tenant ERP API on .NET with Clean Architecture and CQRS.
+        </p>
+        <p>
+          The part I care about most is the one people skip: <strong>the architecture</strong>. Getting the domain, the data and
+          the boundaries right first is what makes the tenth feature as cheap as the second. It’s also what lets one engineer
+          carry a product from an idea to the people who use it.
+        </p>
+        <p>
+          This is the AI era, and I work like it. I build with AI coding agents (<strong>Claude Code</strong>,
+          <strong>Google Antigravity</strong> and <strong>OpenAI Codex</strong>) and I integrate language models and agents into
+          products. <a href="/projects/shiftdotnet-vb6-to-dotnet">ShiftDotNet</a>, my AI-assisted VB6-to-.NET migration platform,
+          grew out of a POS migration I once did by hand.
+        </p>
+        <p>
+          Independently I built <a href="/projects/findteachers-lk">FindTeachers.lk</a>, a national tutor marketplace with its own
+          online LMS, and published honours research on a <a href="/projects/sl-digital-identity">blockchain-based digital identity</a>
+          for Sri Lanka on Hyperledger Fabric.
+        </p>
+        <blockquote class="motto">
+          <p>“{site.motto}”</p>
+          <cite>My motto</cite>
+        </blockquote>
+        <div class="ctas">
+          <a class="btn btn-primary" href={site.cv} download><Icon name="download" /> Download CV (PDF)</a>
+          <a class="btn btn-secondary" href="/contact">Get in touch</a>
+        </div>
+      </div>
+
+      <aside class="side">
+        <figure class="photo">
+          <Image src={portrait} alt={`Portrait of ${site.name}`} widths={[400, 640, 900]} sizes="(max-width: 860px) 90vw, 400px" loading="eager" />
+        </figure>
+        <div class="card">
+          <h2 class="h">Quick facts</h2>
+          <dl class="facts">
+            {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+          </dl>
+        </div>
+        <div class="card">
+          <h2 class="h">Certifications</h2>
+          <ul class="certs">
+            {sortedCredentials.map((c) => (
+              <li><a href={`/education#${c.slug}`}>{c.title}</a><span>{c.issuer}{c.date && ` · ${formatDate(c.date)}`}</span></li>
+            ))}
+          </ul>
+          <a class="link-arrow" href="/education">Education &amp; certifications <Icon name="arrow" /></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="field-notes">
+    <div class="wrap">
+      <header class="shead">
+        <span class="eyebrow">Field notes</span>
+        <h2>Off the clock: photography &amp; travel.</h2>
+        <p>Most of my good ideas show up somewhere between a train window and a viewfinder. A few frames from around Sri Lanka. Tap any photo to view it larger.</p>
+      </header>
+      <Gallery />
+</div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+  .story {
+    display: grid;
+    gap: 18px;
+    font-size: 18px;
+    color: var(--text-2);
+    max-width: 66ch;
+  }
+  .story strong {
+    color: var(--text);
+  }
+  .summary {
+    font-size: clamp(20px, 2vw, 24px);
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .motto {
+    margin: 16px 0 0;
+    padding: 20px 24px;
+    border-radius: var(--r-md);
+    background: var(--surface-tint);
+    border-left: 4px solid var(--primary);
+  }
+  .motto p {
+    font-size: clamp(19px, 2vw, 22px);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .motto cite {
+    display: block;
+    margin-top: 8px;
+    font-style: normal;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    gap: 16px;
+  }
+  .photo {
+    margin: 0;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(160deg, #512bd4, #190649);
+    padding: 8px;
+  }
+  .photo :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center 25%;
+    border-radius: var(--r-md);
+  }
+  .h {
+    font-size: 18px;
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .facts div:first-child {
+    border-top: 0;
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+      order: -1;
+      max-width: 480px;
+    }
+  }
+  /* Phones: photo first, then the story, then facts and certifications. */
+  @media (max-width: 640px) {
+    .intro {
+      gap: 24px;
+    }
+    .side {
+      display: contents;
+    }
+    .photo {
+      order: -1;
+      width: min(100%, 300px);
+      margin-inline: auto;
+    }
+    .photo :global(img) {
+      aspect-ratio: 1 / 1;
+      object-position: center 22%;
+    }
+    .story {
+      font-size: 17px;
+      gap: 16px;
+    }
+    .summary {
+      font-size: 19px;
+    }
+    .motto {
+      padding: 16px 18px;
+    }
+    .ctas {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .facts {
+      grid-template-columns: 1fr;
+    }
+    .facts div {
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 10px;
+      font-size: 14.5px;
+    }
+  }
+  .certs {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .certs li {
+    display: grid;
+    gap: 2px;
+    font-size: 15px;
+  }
+  .certs a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .certs a:hover {
+    color: var(--primary);
+  }
+  .certs span {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+</style>

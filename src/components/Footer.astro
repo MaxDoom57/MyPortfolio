@@ -1,0 +1,213 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site, mailto } from '../data/site';
+import { expertise } from '../data/expertise';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="cols">
+      <div class="col about">
+        <a href="/" class="brand">
+          <Logo size={34} />
+          <strong>{site.name}</strong>
+        </a>
+        <p>{site.role} in {site.location}. Architecture to production with C#, ASP.NET Core, React, Flutter and AI agents.</p>
+        <p class="also">Also known online as <strong>{site.brand}</strong>.</p>
+        <ul class="social">
+          <li><a href={site.github} rel="me noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a></li>
+          <li><a href={site.linkedin} rel="me noopener" target="_blank" aria-label="LinkedIn"><Icon name="linkedin" /></a></li>
+          <li><a href={mailto()} aria-label="Email"><Icon name="mail" /></a></li>
+          <li><a href={site.whatsapp.url} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a></li>
+          <li><a href="/rss.xml" aria-label="RSS feed"><Icon name="rss" /></a></li>
+        </ul>
+      </div>
+      <nav class="col" aria-label="Site">
+        <h2>Site</h2>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/experience">Experience</a></li>
+          <li><a href="/projects">Projects</a></li>
+          <li><a href="/education">Education</a></li>
+          <li><a href="/blog">Blog</a></li>
+          <li><a href="/contact">Contact</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav class="col" aria-label="Expertise">
+        <h2>Expertise</h2>
+        <ul>
+          {expertise.map((e) => <li><a href={`/expertise/${e.slug}`}>{e.title}</a></li>)}
+        </ul>
+      </nav>
+      <div class="col">
+        <h2>Work with me</h2>
+        <ul class="facts">
+          <li><Icon name="pin" />{site.location}</li>
+          <li><Icon name="clock" />{site.timezone}</li>
+          <li><Icon name="mail" /><a href={mailto()}>{site.email}</a></li>
+          <li><Icon name="call" /><a href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a></li>
+          <li class="avail"><span class="dot" aria-hidden="true"></span>Available for opportunities</li>
+        </ul>
+        <a class="btn btn-primary" href="/contact">Contact me</a>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© {year} {site.name}. All rights reserved.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    margin-top: 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding-block: 56px 28px;
+    font-size: 15px;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1.3fr;
+    gap: 40px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 17px;
+  }
+  .about p {
+    margin-top: 14px;
+    color: var(--text-2);
+    max-width: 36ch;
+  }
+  .about .also {
+    margin-top: 8px;
+    color: var(--muted);
+  }
+  h2 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    letter-spacing: 0;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .col a:not(.btn):not(.brand) {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .col a:not(.btn):not(.brand):hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  .social {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .social a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .social a:hover {
+    border-color: var(--primary);
+  }
+  .social :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .facts li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  .facts :global(svg) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--primary);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    margin-inline: 4px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+  .facts + .btn {
+    margin-top: 18px;
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .bottom a {
+    color: var(--muted);
+  }
+  @media (max-width: 960px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* Phones: brand and contact span the width; the two link lists sit side by side. */
+  @media (max-width: 640px) {
+    .ftr {
+      padding-block: 44px 24px;
+    }
+    .cols {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px 20px;
+    }
+    .about,
+    .cols > .col:last-child {
+      grid-column: 1 / -1;
+    }
+    .social a {
+      width: 44px;
+      height: 44px;
+    }
+    ul {
+      gap: 4px;
+    }
+    .col a:not(.btn):not(.brand) {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+    }
+    .facts li {
+      min-height: 28px;
+    }
+    .facts + .btn {
+      width: 100%;
+    }
+    .bottom {
+      margin-top: 32px;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>

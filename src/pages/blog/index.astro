@@ -1,0 +1,104 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { breadcrumbs, personRef } from '../../lib/schema';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf()
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const jsonLd = [
+  {
+    '@type': 'Blog',
+    '@id': `${site.url}/blog#blog`,
+    url: `${site.url}/blog`,
+    name: `${site.name}: Engineering Blog`,
+    author: personRef,
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: `${site.url}/blog/${p.id}`,
+      datePublished: p.data.published.toISOString(),
+    })),
+  },
+  breadcrumbs([{ name: 'Blog', path: '/blog' }]),
+];
+---
+<Base
+  title="Blog: .NET, Architecture & Full-Stack Engineering"
+  description={`Practical articles by ${site.name} on .NET, ASP.NET Core, Clean Architecture, CQRS and shipping business software to production.`}
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Blog' }]}
+    eyebrow="Engineering blog"
+    title="Notes from building real systems."
+    lede="Practical write-ups on .NET, architecture and shipping business software, with code you can use."
+  >
+    <a class="rss" href="/rss.xml"><Icon name="rss" /> RSS feed</a>
+  </PageHead>
+
+  <section class="section">
+    <div class="wrap list">
+      {posts.map((p) => (
+        <article class="card hoverable post reveal">
+          <p class="date"><Icon name="calendar" /><time datetime={p.data.published.toISOString()}>{fmt(p.data.published)}</time></p>
+          <h2><a href={`/blog/${p.id}`} class="stretch">{p.data.title}</a></h2>
+          <p>{p.data.description}</p>
+          <ul class="tags">{p.data.tags.map((t) => <li class={/\.NET|ASP|EF/.test(t) ? 'dotnet' : undefined}>{t}</li>)}</ul>
+          <span class="link-arrow">Read article <Icon name="arrow" /></span>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .rss :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .list {
+    display: grid;
+    gap: 20px;
+    max-width: 900px;
+  }
+  .post h2 {
+    font-size: clamp(22px, 2.6vw, 28px);
+  }
+  .post h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .stretch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px !important;
+    color: var(--muted) !important;
+  }
+  .date :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .link-arrow {
+    color: var(--primary);
+  }
+</style>

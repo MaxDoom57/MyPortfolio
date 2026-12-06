@@ -1,0 +1,290 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Diagram from '../../components/Diagram.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { caseStudies, projects, type Project } from '../../data/projects';
+import { breadcrumbs } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return caseStudies.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+
+const { project: p } = Astro.props as { project: Project };
+const cs = p.caseStudy!;
+const url = `${site.url}/projects/${p.slug}`;
+const related = projects.filter((x) => x.slug !== p.slug && x.categories.some((c) => p.categories.includes(c))).slice(0, 3);
+const dotnetTech = /(C#|\.NET|ASP\.NET|EF Core|WPF|MAUI|Blazor)/;
+
+const jsonLd = [
+  {
+    '@type': p.kind === 'Research' ? 'ScholarlyArticle' : 'CreativeWork',
+    '@id': `${url}#work`,
+    name: p.title,
+    headline: `${p.title}: case study`,
+    url,
+    abstract: p.summary,
+    description: cs.context,
+    creator: { '@id': `${site.url}/#person` },
+    author: { '@id': `${site.url}/#person` },
+    dateCreated: p.year,
+    ...(p.website ? { sameAs: p.website.url } : {}),
+    keywords: p.stack.join(', '),
+    about: p.stack.slice(0, 6).map((s) => ({ '@type': 'Thing', name: s })),
+  },
+  breadcrumbs([
+    { name: 'Projects', path: '/projects' },
+    { name: p.title, path: `/projects/${p.slug}` },
+  ]),
+];
+---
+<Base title={`${p.title}: Case Study`} description={p.summary} type="article" jsonLd={jsonLd}>
+  <PageHead
+    crumbs={[{ name: 'Projects', href: '/projects' }, { name: p.title }]}
+    eyebrow={`${p.kind} · ${p.scope} · ${p.year}`}
+    title={p.title}
+    lede={p.summary}
+  >
+    <dl class="facts">
+      {cs.facts.map((f) => (
+        <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
+      ))}
+    </dl>
+    {p.website && (
+      <div class="site-link">
+        <a class="btn btn-primary" href={p.website.url} target="_blank" rel="noopener">{p.website.label} <Icon name="external" /></a>
+      </div>
+    )}
+  </PageHead>
+
+  <div class="wrap body">
+    <aside class="toc" aria-label="On this page">
+      <p>On this page</p>
+      <ol>
+        <li><a href="#context">Context</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#decisions">Key decisions</a></li>
+        <li><a href="#build">Build</a></li>
+        <li><a href="#outcome">Outcome</a></li>
+      </ol>
+      <a class="btn btn-primary" href="/contact">Discuss a similar project</a>
+    </aside>
+
+    <article class="content">
+      <section id="context">
+        <h2>Context</h2>
+        <p>{cs.context}</p>
+        <div class="challenge">
+          <strong>The challenge</strong>
+          <p>{cs.challenge}</p>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <Diagram layers={cs.architecture} title={`${p.title}: architecture`} />
+      </section>
+
+      <section id="decisions">
+        <h2>Key decisions</h2>
+        <div class="decisions">
+          {cs.decisions.map((d, i) => (
+            <div class="card">
+              <span class="num">D{i + 1}</span>
+              <h3>{d.title}</h3>
+              <p>{d.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="build">
+        <h2>Build</h2>
+        <ul class="ticks">{cs.build.map((b) => <li><Icon name="check" />{b}</li>)}</ul>
+        <h3 class="sub">Tech stack</h3>
+        <ul class="tags">{p.stack.map((s) => <li class={dotnetTech.test(s) ? 'dotnet' : undefined}>{s}</li>)}</ul>
+      </section>
+
+      <section id="outcome">
+        <h2>Outcome</h2>
+        <ul class="ticks">{cs.outcome.map((o) => <li><Icon name="check" />{o}</li>)}</ul>
+      </section>
+    </article>
+  </div>
+
+  {related.length > 0 && (
+    <section class="section section-alt">
+      <div class="wrap">
+        <header class="shead">
+          <span class="eyebrow">Related</span>
+          <h2>More projects like this</h2>
+        </header>
+        <div class="grid-3 rail-mobile" aria-label="More projects">{related.map((r) => <ProjectCard project={r} />)}</div>
+        {related.length > 1 && <p class="rail-hint" aria-hidden="true">Swipe for more projects <Icon name="arrow" /></p>}
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+</Base>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 32px 0 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--card);
+    overflow: hidden;
+  }
+  .facts div {
+    padding: 16px 18px;
+    border-left: 1px solid var(--border);
+  }
+  .facts div:first-child {
+    border-left: 0;
+  }
+  .facts dt {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  @media (max-width: 820px) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+    }
+    .facts div:nth-child(3) {
+      border-left: 0;
+    }
+    .facts div:nth-child(n + 3) {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 72px);
+    padding-block: 56px 88px;
+  }
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    align-self: start;
+    display: grid;
+    gap: 12px;
+  }
+  .toc p {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0 0 0 12px;
+    border-left: 2px solid var(--border);
+    display: grid;
+    gap: 10px;
+  }
+  .toc a:not(.btn) {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .toc a:not(.btn):hover {
+    color: var(--primary);
+  }
+  .toc .btn {
+    font-size: 14px;
+    white-space: normal;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .toc {
+      display: none;
+    }
+  }
+  .content {
+    max-width: 820px;
+  }
+  .content section + section {
+    margin-top: 56px;
+  }
+  .content h2 {
+    font-size: clamp(26px, 3vw, 32px);
+    margin-bottom: 18px;
+  }
+  .content > section > p {
+    font-size: 18px;
+    color: var(--text-2);
+  }
+  .challenge {
+    margin-top: 24px;
+    padding: 20px 22px;
+    border-radius: var(--r-md);
+    background: var(--surface-tint);
+    border-left: 4px solid var(--primary);
+  }
+  .challenge strong {
+    color: var(--primary);
+  }
+  .challenge p {
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 17px;
+  }
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .num {
+    font: 600 13px/1 var(--font-mono);
+    color: var(--primary);
+  }
+  @media (max-width: 640px) {
+    .decisions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .ticks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .ticks li {
+    display: flex;
+    gap: 12px;
+    font-size: 17px;
+    color: var(--text-2);
+  }
+  .ticks :global(svg) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--success);
+  }
+  .sub {
+    margin: 28px 0 12px;
+    font-size: 17px;
+  }
+  .site-link {
+    margin-top: 24px;
+  }
+</style>

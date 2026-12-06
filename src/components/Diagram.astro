@@ -1,0 +1,106 @@
+---
+import type { Layer } from '../data/projects';
+interface Props {
+  layers: Layer[];
+  title?: string;
+}
+const { layers, title = 'Architecture' } = Astro.props;
+---
+<figure class="diagram">
+  <div class="dhead" aria-hidden="true"><span>{title}</span><span>not to scale</span></div>
+  <ol class="layers">
+    {layers.map((l, i) => (
+      <li class="layer">
+        {i > 0 && l.link && <span class="link">{l.link}</span>}
+        <span class="lname">{String(i + 1).padStart(2, '0')} · {l.name}</span>
+        <ul class="nodes">{l.nodes.map((n) => <li>{n}</li>)}</ul>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+    padding: 20px;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--border);
+    background-color: var(--surface-tint);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .dhead {
+    display: flex;
+    justify-content: space-between;
+    font: 13px/1 var(--font-mono);
+    color: var(--muted);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+  .layers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 30px;
+  }
+  .layer {
+    position: relative;
+    display: grid;
+    gap: 8px;
+  }
+  .layer + .layer::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    height: 24px;
+    border-left: 1.5px dashed var(--primary);
+  }
+  .layer + .layer::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 4.25px);
+    top: -8px;
+    border: 5px solid transparent;
+    border-top: 6px solid var(--primary);
+  }
+  .link {
+    position: absolute;
+    left: calc(50% + 12px);
+    top: -24px;
+    font: 12px/1 var(--font-mono);
+    color: var(--primary);
+  }
+  .lname {
+    font: 12px/1 var(--font-mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .nodes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nodes li {
+    flex: 1 1 140px;
+    padding: 10px 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .layer:first-child .nodes li {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+</style>

@@ -1,0 +1,281 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { gallery } from '../data/gallery';
+
+// Full-size URLs for the lightbox (only for real photos).
+const full = await Promise.all(
+  gallery.map((s) => (s.image ? getImage({ src: s.image, width: 1800, format: 'webp' }).then((r) => r.src) : null)),
+);
+
+// Placeholder scene, varied per tile, until real photographs are added.
+const scene = (i: number) => {
+  const sun = { x: 300 - (i % 5) * 45, y: 80 + (i % 3) * 18 };
+  const ridge = `M0 ${220 - (i % 4) * 12} L${60 + (i % 3) * 30} ${140 + (i % 2) * 25} L${150 + (i % 4) * 10} 200 L${230 - (i % 3) * 15} ${110 + (i % 4) * 12} L320 ${175 + (i % 2) * 15} L400 ${150 + (i % 3) * 20} V300 H0Z`;
+  return { sun, ridge };
+};
+---
+<div class="gallery" data-gallery>
+  <ul class="grid">
+    {gallery.map((s, i) => {
+      const sc = scene(i);
+      return (
+        <li class={`tile ${s.size ?? 'normal'} reveal`}>
+          <button type="button" class="open" data-index={i} data-full={full[i] ?? undefined} aria-label={`Open photo: ${s.place}, ${s.note}`}>
+            {s.image ? (
+              <Image src={s.image} alt={`${s.place}: ${s.note}`} widths={[400, 700, 1000]} sizes="(max-width: 700px) 100vw, 50vw" loading="lazy" />
+            ) : (
+              <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Photo placeholder: ${s.place}`}>
+                <defs>
+                  <linearGradient id={`g-sky-${i}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color={i % 2 ? '#190649' : '#311a7f'} />
+                    <stop offset="1" stop-color={i % 3 ? '#9780e5' : '#53ceda'} />
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="300" fill={`url(#g-sky-${i})`} />
+                <circle cx={sc.sun.x} cy={sc.sun.y} r="24" fill="#f4f1fd" opacity="0.85" />
+                <path d={sc.ridge} fill="#201155" />
+                <path d="M0 262 Q100 240 200 258 T400 250 V300 H0Z" fill="#10092a" />
+              </svg>
+            )}
+            <span class="cap">
+              <strong><Icon name="pin" />{s.place}</strong>
+              <span>{s.note}</span>
+            </span>
+            <span class="zoom" aria-hidden="true"><Icon name="expand" /></span>
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <div class="lb-inner">
+      <div class="lb-media"></div>
+      <p class="lb-cap"></p>
+      <button type="button" class="lb-btn lb-close" aria-label="Close"><Icon name="close" /></button>
+      <button type="button" class="lb-btn lb-prev" aria-label="Previous photo"><Icon name="chevron" /></button>
+      <button type="button" class="lb-btn lb-next" aria-label="Next photo"><Icon name="chevron" /></button>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(150px, 16vw, 210px);
+    grid-auto-flow: dense;
+    gap: 14px;
+  }
+  .tile.wide { grid-column: span 2; }
+  .tile.tall { grid-row: span 2; }
+  .tile.big { grid-column: span 2; grid-row: span 2; }
+  .open {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+  .open :global(img),
+  .open svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .open:hover :global(img),
+  .open:hover svg,
+  .open:focus-visible :global(img),
+  .open:focus-visible svg {
+    transform: scale(1.04);
+  }
+  .open:focus-visible {
+    outline: 3px solid var(--focus, var(--primary));
+    outline-offset: 3px;
+  }
+  .cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 2px;
+    padding: 36px 16px 14px;
+    text-align: left;
+    color: #fff;
+    background: linear-gradient(180deg, transparent, rgb(16 9 42 / 0.85));
+  }
+  .cap strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 16px;
+  }
+  .cap strong :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .cap span {
+    font-size: 13.5px;
+    opacity: 0.85;
+  }
+  .zoom {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(16 9 42 / 0.55);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .zoom :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .open:hover .zoom,
+  .open:focus-visible .zoom {
+    opacity: 1;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    width: min(1100px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: #10092a;
+    color: #fff;
+    overflow: visible;
+  }
+  .lightbox::backdrop {
+    background: rgb(10 6 26 / 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .lb-inner {
+    position: relative;
+  }
+  .lb-media :global(img),
+  .lb-media :global(svg) {
+    display: block;
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .lb-cap {
+    padding: 14px 20px 18px;
+    font-size: 16px;
+    color: #e9e4fb;
+  }
+  .lb-btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(16 9 42 / 0.7);
+    cursor: pointer;
+  }
+  .lb-btn:hover {
+    background: #512bd4;
+  }
+  .lb-btn :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .lb-close { top: 12px; right: 12px; }
+  .lb-prev,
+  .lb-next { top: calc(50% - 40px); }
+  .lb-prev { left: 12px; }
+  .lb-next { right: 12px; }
+  .lb-prev :global(svg) { transform: rotate(90deg); }
+  .lb-next :global(svg) { transform: rotate(-90deg); }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 160px;
+    }
+  }
+  @media (max-width: 480px) {
+    .grid {
+      grid-auto-rows: 130px;
+      gap: 10px;
+    }
+    .tile.tall { grid-row: span 1; }
+    .tile.big { grid-row: span 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .open :global(img),
+    .open svg {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const tiles = [...root.querySelectorAll<HTMLButtonElement>('.open')];
+    const dlg = root.querySelector('dialog')!;
+    const media = dlg.querySelector('.lb-media')!;
+    const cap = dlg.querySelector('.lb-cap')!;
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      index = (i + tiles.length) % tiles.length;
+      const t = tiles[index];
+      const img = t.querySelector('img');
+      media.replaceChildren();
+      if (img) {
+        const big = document.createElement('img');
+        big.src = t.dataset.full || img.currentSrc || img.src;
+        big.alt = img.alt;
+        media.append(big);
+      } else {
+        const svg = t.querySelector(':scope > svg');
+        if (svg) media.append(svg.cloneNode(true));
+      }
+      const label = t.querySelector('.cap');
+      cap.textContent = label ? [...label.children].map((c) => c.textContent?.trim()).join(' · ') : '';
+    };
+
+    tiles.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        opener = t;
+        show(i);
+        dlg.showModal();
+      }),
+    );
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(index - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(index + 1));
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    dlg.addEventListener('close', () => opener?.focus());
+  }
+</script>

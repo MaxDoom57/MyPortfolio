@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="Page not found" description="This page does not exist." noindex>
+  <section class="section">
+    <div class="wrap nf">
+      <span class="eyebrow">Error 404</span>
+      <h1>This part was never built.</h1>
+      <p>The page you’re looking for doesn’t exist. Here’s something that shipped instead.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/">Go home <Icon name="arrow" /></a>
+        <a class="btn btn-secondary" href="/projects">See projects</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 50vh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 18px;
+  }
+  h1 {
+    font-size: clamp(40px, 7vw, 76px);
+    max-width: 14ch;
+  }
+  .nf > p {
+    color: var(--text-2);
+    font-size: 19px;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

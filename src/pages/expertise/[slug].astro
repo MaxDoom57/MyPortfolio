@@ -1,0 +1,182 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import { expertise, type Expertise } from '../../data/expertise';
+import { projects } from '../../data/projects';
+import { breadcrumbs, faqPage, personRef } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return expertise.map((e) => ({ params: { slug: e.slug }, props: { e } }));
+}
+const { e } = Astro.props as { e: Expertise };
+const path = `/expertise/${e.slug}`;
+const related = projects.filter((p) => p.categories.some((c) => e.projectCategories.includes(c))).slice(0, 6);
+const others = expertise.filter((x) => x.slug !== e.slug);
+const dotnetTech = /(C#|\.NET|ASP\.NET|EF Core|WPF|MAUI|Blazor|MediatR)/;
+
+const jsonLd = [
+  {
+    '@type': 'Service',
+    '@id': `${site.url}${path}#service`,
+    name: e.seoTitle,
+    serviceType: e.title,
+    description: e.intro,
+    provider: personRef,
+    areaServed: [{ '@type': 'Country', name: 'Sri Lanka' }, { '@type': 'Place', name: 'Worldwide (remote)' }],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: e.title,
+      itemListElement: e.deliver.map((d) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: d.title, description: d.body } })),
+    },
+  },
+  faqPage(e.faq, path),
+  breadcrumbs([
+    { name: 'Expertise', path: '/expertise' },
+    { name: e.title, path },
+  ]),
+];
+---
+<Base title={e.seoTitle} description={`${e.intro.split('. ')[0]}. ${site.name}, ${site.location}.`} jsonLd={jsonLd}>
+  <PageHead crumbs={[{ name: 'Expertise', href: '/expertise' }, { name: e.title }]} eyebrow="Expertise" title={e.seoTitle} lede={e.intro}>
+    <div class="acts btn-row">
+      <a class="btn btn-primary" href="/contact">Discuss your project <Icon name="arrow" /></a>
+      <a class="btn btn-secondary" href="#work">See related work</a>
+    </div>
+  </PageHead>
+
+  <section class="section">
+    <div class="wrap">
+      <header class="shead">
+        <span class="eyebrow">What I deliver</span>
+        <h2>{e.title}: what you get</h2>
+      </header>
+      <div class="grid-3">
+        {e.deliver.map((d) => (
+          <div class={`card reveal accent-${e.accent}`}>
+            <span class="icon-tile"><Icon name="check" /></span>
+            <h3>{d.title}</h3>
+            <p>{d.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tint">
+    <div class="wrap two">
+      <div class="reveal">
+        <span class="eyebrow">Approach</span>
+        <h2 class="h2">How I approach it</h2>
+        <ol class="steps">
+          {e.approach.map((a, i) => (
+            <li><span class="n">{String(i + 1).padStart(2, '0')}</span><p>{a}</p></li>
+          ))}
+        </ol>
+      </div>
+      <div class="card reveal">
+        <h2 class="h3">Technologies</h2>
+        <ul class="tags">{e.tech.map((t) => <li class={dotnetTech.test(t) ? 'dotnet' : undefined}>{t}</li>)}</ul>
+        <p class="note">My core stack is C# and .NET, and every expertise area builds on it.</p>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section" id="work">
+      <div class="wrap">
+        <header class="shead">
+          <span class="eyebrow">Proof</span>
+          <h2>Related projects</h2>
+        </header>
+        <div class="grid-3 rail-mobile" aria-label="Related projects">{related.map((p) => <div class="reveal"><ProjectCard project={p} /></div>)}</div>
+        {related.length > 1 && <p class="rail-hint" aria-hidden="true">Swipe for more projects <Icon name="arrow" /></p>}
+      </div>
+    </section>
+  )}
+
+  <section class="section section-alt">
+    <div class="wrap faq-wrap">
+      <header class="shead">
+        <span class="eyebrow">FAQ</span>
+        <h2>{e.title}: common questions</h2>
+      </header>
+      <Faq items={e.faq} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <header class="shead"><span class="eyebrow">More expertise</span><h2>Other areas I work in</h2></header>
+      <div class="grid-4">
+        {others.map((o) => (
+          <a class={`card accent-${o.accent}`} href={`/expertise/${o.slug}`}>
+            <span class="icon-tile"><Icon name={o.icon} /></span>
+            <h3>{o.title}</h3>
+            <p>{o.short}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(24px, 5vw, 64px);
+    align-items: start;
+  }
+  .h2 {
+    margin-top: 10px;
+    font-size: clamp(28px, 3.4vw, 38px);
+  }
+  .h3 {
+    font-size: 20px;
+  }
+  .steps {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .steps li {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .n {
+    font: 600 14px/1 var(--font-mono);
+    color: var(--primary);
+  }
+  .steps p {
+    font-size: 17.5px;
+    color: var(--text-2);
+  }
+  .note {
+    font-size: 14.5px !important;
+    color: var(--muted) !important;
+  }
+  .faq-wrap {
+    max-width: 900px;
+  }
+  @media (max-width: 860px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

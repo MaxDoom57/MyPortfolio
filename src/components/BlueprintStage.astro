@@ -1,0 +1,430 @@
+---
+// Signature section: an architecture drawing that assembles into a shipped product as you scroll.
+const blocks = [
+  { id: 'web', label: 'Web client', b: [30, 30, 150, 52], p: [0, 0, 560, 30] },
+  { id: 'mobile', label: 'Mobile client', b: [205, 30, 150, 52], p: [146, 44, 400, 34] },
+  { id: 'desktop', label: 'WPF client', b: [380, 30, 150, 52], p: [410, 92, 136, 76] },
+  { id: 'gateway', label: 'ASP.NET Core API · JWT', b: [30, 128, 500, 44], p: [0, 30, 132, 390] },
+  { id: 'auth', label: 'Identity', b: [30, 218, 150, 60], p: [146, 92, 124, 76] },
+  { id: 'orders', label: 'Orders · CQRS', b: [205, 218, 150, 60], p: [278, 92, 124, 76] },
+  { id: 'reports', label: 'Reporting', b: [380, 218, 150, 60], p: [146, 180, 400, 124] },
+  { id: 'sql', label: 'SQL Server · EF Core', b: [30, 326, 240, 56], p: [146, 316, 400, 90] },
+  { id: 'cache', label: 'Azure Cache', b: [290, 326, 240, 56], p: [12, 64, 108, 26] },
+];
+const cx = (r: number[]) => r[0] + r[2] / 2;
+const cy = (r: number[]) => r[1] + r[3] / 2;
+const steps = [
+  { k: '01', t: 'Architect', d: 'Model the domain, the data and the boundaries first.' },
+  { k: '02', t: 'Build', d: 'Clean Architecture on .NET, in small vertical slices.' },
+  { k: '03', t: 'Ship', d: 'CI/CD to Azure, with documentation and a real rollout.' },
+];
+---
+<section class="stage-sec" data-stage aria-labelledby="stage-title">
+  <div class="stick">
+    <div class="wrap grid">
+      <div class="copy">
+        <span class="eyebrow">How I build</span>
+        <h2 id="stage-title">Every product starts as a drawing.</h2>
+        <p class="lead">
+          I don’t start with a framework. I start with the architecture: clients, API, services, data. Then I build it into
+          the product people actually use. Scroll to watch one ship.
+        </p>
+        <ol class="steps">
+          {steps.map((s, i) => (
+            <li data-step={i}>
+              <span class="k">{s.k}</span>
+              <div><strong>{s.t}</strong><span>{s.d}</span></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <figure class="stage" aria-label="Architecture diagram that turns into a finished product dashboard as you scroll">
+        <div class="stage-top" aria-hidden="true">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="mono">status: <b data-status>architecture</b></span>
+          <span class="mono" data-pct>0%</span>
+        </div>
+        <svg viewBox="-24 -24 608 470" class="dwg" role="img" aria-labelledby="dwg-title">
+          <title id="dwg-title">System architecture with web, mobile and WPF clients, an ASP.NET Core API, services and SQL Server, becoming a product dashboard</title>
+          <g class="bp-only dims" aria-hidden="true">
+            <line x1="30" y1="-10" x2="530" y2="-10" />
+            <line x1="30" y1="-16" x2="30" y2="-4" />
+            <line x1="530" y1="-16" x2="530" y2="-4" />
+            <text x="280" y="-14" text-anchor="middle">CLEAN ARCHITECTURE</text>
+            <line x1="550" y1="30" x2="550" y2="382" />
+            <line x1="544" y1="30" x2="556" y2="30" />
+            <line x1="544" y1="382" x2="556" y2="382" />
+            <text x="562" y="210" transform="rotate(90 562 210)" text-anchor="middle">4 LAYERS</text>
+          </g>
+          <g class="bp-only wires" aria-hidden="true">
+            {[0, 1, 2].map((i) => <line x1={cx(blocks[i].b)} y1={blocks[i].b[1] + blocks[i].b[3]} x2={cx(blocks[i].b)} y2={128} />)}
+            {[4, 5, 6].map((i) => <line x1={cx(blocks[i].b)} y1={172} x2={cx(blocks[i].b)} y2={blocks[i].b[1]} />)}
+            <line x1="105" y1="278" x2="105" y2="326" />
+            <line x1="280" y1="278" x2="150" y2="326" />
+            <line x1="455" y1="278" x2="410" y2="326" />
+            <text x="118" y="112">HTTPS</text>
+            <text x="118" y="204">MediatR</text>
+            <text x="118" y="308">EF Core</text>
+          </g>
+          <g class="blocks">
+            {blocks.map((bk) => (
+              <rect class={`blk blk-${bk.id}`} data-b={bk.b.join(',')} data-p={bk.p.join(',')} x={bk.b[0]} y={bk.b[1]} width={bk.b[2]} height={bk.b[3]} />
+            ))}
+          </g>
+          <g class="bp-only labels" aria-hidden="true">
+            {blocks.map((bk) => <text x={cx(bk.b)} y={cy(bk.b) + 4} text-anchor="middle">{bk.label}</text>)}
+          </g>
+          <g class="pr-only ui" aria-hidden="true">
+            <circle cx="16" cy="15" r="4" /><circle cx="30" cy="15" r="4" /><circle cx="44" cy="15" r="4" />
+            <text x="280" y="19" text-anchor="middle" class="t-dim">erp.yourcompany.com</text>
+            <rect x="12" y="64" width="108" height="26" rx="6" class="nav-on" />
+            <text x="24" y="81" class="t-on">Dashboard</text>
+            <text x="24" y="116" class="t-dim">Sales</text>
+            <text x="24" y="146" class="t-dim">Inventory</text>
+            <text x="24" y="176" class="t-dim">Purchasing</text>
+            <text x="24" y="206" class="t-dim">Payroll</text>
+            <text x="24" y="236" class="t-dim">Reports</text>
+            <text x="162" y="65" class="t-dim">Search orders, products, employees…</text>
+            <text x="158" y="114" class="t-dim">Revenue (LKR)</text>
+            <text x="158" y="146" class="t-big">2.4M</text>
+            <text x="290" y="114" class="t-dim">Orders</text>
+            <text x="290" y="146" class="t-big">1,284</text>
+            <text x="422" y="114" class="t-dim">Uptime</text>
+            <text x="422" y="146" class="t-big">99.9%</text>
+            <text x="158" y="200" class="t-dim">Sales · last 30 days</text>
+            <polyline class="chart" points="160,286 196,272 232,278 268,254 304,262 340,236 376,244 412,218 448,224 484,204 530,196" />
+            <line x1="160" y1="342" x2="530" y2="342" class="row" />
+            <line x1="160" y1="366" x2="530" y2="366" class="row" />
+            <line x1="160" y1="390" x2="530" y2="390" class="row" />
+            <text x="160" y="334" class="t-dim">GRN-10482 · Kandy · Approved</text>
+            <text x="160" y="358" class="t-dim">PO-10481 · Colombo · Pending</text>
+            <text x="160" y="382" class="t-dim">INV-10480 · Galle · Paid</text>
+          </g>
+        </svg>
+        <figcaption>
+          <span class="cap cap-a">Fig. 1: System architecture</span>
+          <span class="cap cap-b">Fig. 2: Shipped product</span>
+          <span class="bar" aria-hidden="true"><i></i></span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage-sec {
+    --p: 0;
+    position: relative;
+    height: 220vh;
+    background: linear-gradient(180deg, #190649 0%, #201155 55%, #190649 100%);
+    color: #fff;
+  }
+  .stick {
+    position: sticky;
+    top: var(--header-h);
+    min-height: calc(100vh - var(--header-h));
+    display: grid;
+    align-content: center;
+    padding-block: 40px;
+    overflow: hidden;
+  }
+  .stick::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(185, 170, 238, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(185, 170, 238, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .eyebrow {
+    color: #b9aaee;
+  }
+  h2 {
+    margin-top: 12px;
+    font-size: clamp(32px, 4.2vw, 48px);
+    color: #fff;
+  }
+  .lead {
+    margin-top: 18px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 18px;
+    max-width: 44ch;
+  }
+  .steps {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    border: 1px solid rgba(185, 170, 238, 0.18);
+    background: rgba(255, 255, 255, 0.03);
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .steps li.on {
+    background: rgba(172, 153, 234, 0.14);
+    border-color: rgba(185, 170, 238, 0.55);
+  }
+  .k {
+    font: 600 13px/1 var(--font-mono);
+    color: #b9aaee;
+    padding-top: 4px;
+  }
+  .steps strong {
+    display: block;
+    color: #fff;
+  }
+  .steps span:not(.k) {
+    display: block;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 15px;
+  }
+
+  .stage {
+    --line: #b9aaee;
+    margin: 0;
+    padding: 14px;
+    border-radius: var(--r-lg);
+    background: #10092a;
+    border: 1px solid rgba(185, 170, 238, 0.25);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.7);
+  }
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 6px 12px;
+    color: rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(185, 170, 238, 0.16);
+    margin-bottom: 10px;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .stage-top b {
+    color: #b9aaee;
+    font-weight: 600;
+  }
+  .dwg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .dwg text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: rgba(255, 255, 255, 0.8);
+  }
+  .blk {
+    fill: #180d40;
+    stroke: var(--line);
+    stroke-width: 1.25;
+    rx: calc(4px + var(--p) * 6px);
+    vector-effect: non-scaling-stroke;
+  }
+  .blk-gateway,
+  .blk-web {
+    fill: color-mix(in srgb, #201155 calc(var(--p) * 100%), #180d40);
+  }
+  .blk-cache {
+    fill: color-mix(in srgb, #512bd4 calc(var(--p) * 100%), #180d40);
+  }
+  .blocks {
+    stroke-opacity: calc(1 - var(--p) * 0.55);
+  }
+  .bp-only {
+    opacity: calc(1 - var(--p) * 2.4);
+  }
+  .pr-only {
+    opacity: clamp(0, (var(--p) - 0.72) * 4, 1);
+  }
+  .wires line,
+  .dims line {
+    stroke: var(--line);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    opacity: 0.7;
+  }
+  .dims text,
+  .wires text {
+    fill: #53ceda;
+    font-size: 10px;
+  }
+  .labels text {
+    fill: #fff;
+    font-size: 11.5px;
+  }
+  .ui circle {
+    fill: rgba(255, 255, 255, 0.22);
+  }
+  .ui .t-dim {
+    fill: rgba(255, 255, 255, 0.62);
+    font-size: 10.5px;
+  }
+  .ui .t-on {
+    fill: #fff;
+    font-size: 11px;
+  }
+  .ui .nav-on {
+    fill: #512bd4;
+  }
+  .ui .t-big {
+    fill: #fff;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .ui .chart {
+    fill: none;
+    stroke: #53ceda;
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .ui .row {
+    stroke: rgba(185, 170, 238, 0.18);
+  }
+  figcaption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 6px 2px;
+    margin-top: 10px;
+    border-top: 1px solid rgba(185, 170, 238, 0.16);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+  }
+  .cap {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .cap-a {
+    opacity: calc(1 - var(--p) * 2);
+  }
+  .cap-b {
+    opacity: clamp(0, (var(--p) - 0.5) * 2, 1);
+  }
+  .bar {
+    width: 140px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #9780e5, #53ceda);
+    transform-origin: left;
+    transform: scaleX(var(--p));
+  }
+
+  @media (max-width: 960px) {
+    .stage-sec {
+      height: auto;
+    }
+    .stick {
+      position: static;
+      min-height: 0;
+      padding-block: 72px;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .dots {
+      display: none;
+    }
+    .bar {
+      width: 80px;
+    }
+  }
+</style>
+
+<script>
+  const sec = document.querySelector<HTMLElement>('[data-stage]');
+  if (sec) {
+    const stage = sec.querySelector<HTMLElement>('.stage')!;
+    const rects = [...sec.querySelectorAll<SVGRectElement>('.blk')].map((el) => ({
+      el,
+      b: el.dataset.b!.split(',').map(Number),
+      p: el.dataset.p!.split(',').map(Number),
+    }));
+    const steps = [...sec.querySelectorAll<HTMLElement>('[data-step]')];
+    const statusEl = sec.querySelector('[data-status]')!;
+    const pctEl = sec.querySelector('[data-pct]')!;
+    const wide = window.matchMedia('(min-width: 961px)');
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    let last = -1;
+
+    const progress = () => {
+      const vh = window.innerHeight;
+      if (wide.matches) {
+        const r = sec.getBoundingClientRect();
+        const travel = sec.offsetHeight - vh;
+        return clamp((64 - r.top) / (travel * 0.8));
+      }
+      const r = stage.getBoundingClientRect();
+      return clamp((vh * 0.85 - r.top) / (vh * 0.6));
+    };
+
+    const render = () => {
+      const p = progress();
+      if (Math.abs(p - last) < 0.001) return;
+      last = p;
+      sec.style.setProperty('--p', p.toFixed(4));
+      rects.forEach((r, i) => {
+        const t = ease(clamp((p - i * 0.035) / 0.7));
+        const v = r.b.map((b, k) => b + (r.p[k] - b) * t);
+        r.el.setAttribute('x', v[0].toFixed(2));
+        r.el.setAttribute('y', v[1].toFixed(2));
+        r.el.setAttribute('width', v[2].toFixed(2));
+        r.el.setAttribute('height', v[3].toFixed(2));
+      });
+      const phase = p < 0.15 ? 0 : p < 0.85 ? 1 : 2;
+      steps.forEach((s, i) => s.classList.toggle('on', i === phase));
+      statusEl.textContent = ['architecture', 'building', 'shipped ✓'][phase];
+      pctEl.textContent = `${Math.round(p * 100)}%`;
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        render();
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    render();
+  }
+</script>

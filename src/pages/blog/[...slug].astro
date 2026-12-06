@@ -1,0 +1,159 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
+import portrait from '../../assets/portrait.jpg';
+import { site } from '../../data/site';
+import { breadcrumbs, personRef } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content, headings } = await render(post);
+const d = post.data;
+const url = `${site.url}/blog/${post.id}`;
+const fmt = (x: Date) => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 220));
+const toc = headings.filter((h) => h.depth === 2);
+
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${url}#post`,
+    headline: d.title,
+    description: d.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: d.published.toISOString(),
+    dateModified: (d.updated ?? d.published).toISOString(),
+    author: personRef,
+    publisher: personRef,
+    image: `${site.url}/og.png`,
+    keywords: d.tags.join(', '),
+    wordCount: words,
+    inLanguage: 'en',
+  },
+  breadcrumbs([
+    { name: 'Blog', path: '/blog' },
+    { name: d.title, path: `/blog/${post.id}` },
+  ]),
+];
+---
+<Base
+  title={d.title}
+  description={d.description}
+  type="article"
+  published={d.published.toISOString()}
+  modified={(d.updated ?? d.published).toISOString()}
+  jsonLd={jsonLd}
+>
+  <PageHead crumbs={[{ name: 'Blog', href: '/blog' }, { name: 'Article' }]} title={d.title} lede={d.description}>
+    <div class="byline">
+      <Image src={portrait} alt="" width={44} height={44} class="av" />
+      <div>
+        <a href="/about" rel="author"><strong>{site.name}</strong></a>
+        <p><time datetime={d.published.toISOString()}>{fmt(d.published)}</time> · {minutes} min read</p>
+      </div>
+    </div>
+  </PageHead>
+
+  <div class="wrap body">
+    <article class="prose">
+      <Content />
+    </article>
+    <aside class="side">
+      {toc.length > 0 && (
+        <nav class="card" aria-label="In this article">
+          <p class="h">In this article</p>
+          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </nav>
+      )}
+      <div class="card author">
+        <p class="h">About the author</p>
+        <p>{site.summary}</p>
+        <a class="link-arrow" href="/about">More about me <Icon name="arrow" /></a>
+      </div>
+    </aside>
+  </div>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .byline :global(.av) {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .byline a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .byline p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(24px, 5vw, 64px);
+    padding-block: 48px 80px;
+  }
+  .prose :global(pre) {
+    color: #d4d4d4;
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    align-self: start;
+    display: grid;
+    gap: 16px;
+  }
+  .h {
+    font-size: 13px !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted) !important;
+  }
+  .side ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .side ul a {
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .side ul a:hover {
+    color: var(--primary);
+  }
+  .author p:not(.h) {
+    font-size: 15px;
+  }
+  @media (max-width: 960px) {
+    .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+    }
+  }
+</style>

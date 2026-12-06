@@ -1,0 +1,175 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { projects, categories, dotnetCount } from '../../data/projects';
+import { breadcrumbs } from '../../lib/schema';
+
+const counts = Object.fromEntries(categories.map((c) => [c, projects.filter((p) => p.categories.includes(c)).length]));
+
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${site.url}/projects#page`,
+    url: `${site.url}/projects`,
+    name: `Projects by ${site.name}`,
+    description: `${projects.length} software projects by ${site.name}: .NET APIs, desktop systems, web and mobile apps.`,
+    author: { '@id': `${site.url}/#person` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'SoftwareSourceCode',
+          name: p.title,
+          description: p.summary,
+          programmingLanguage: p.stack.slice(0, 4),
+          creator: { '@id': `${site.url}/#person` },
+          ...(p.caseStudy ? { url: `${site.url}/projects/${p.slug}` } : {}),
+        },
+      })),
+    },
+  },
+  breadcrumbs([{ name: 'Projects', path: '/projects' }]),
+];
+---
+<Base
+  title="Projects: .NET, Web & Mobile Software"
+  description={`${projects.length} projects by ${site.name}, ${dotnetCount} of them on .NET: ERP and service APIs, POS, payroll and HRMS systems, plus web, mobile and research work.`}
+  jsonLd={jsonLd}
+>
+  <PageHead
+    crumbs={[{ name: 'Projects' }]}
+    eyebrow="Project portfolio"
+    title="Software engineered around outcomes."
+    lede={`${projects.length} products, ${dotnetCount} of them on .NET. Case studies include architecture diagrams. Client work is described without screenshots, because it is confidential.`}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter projects by type">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">All <span>{projects.length}</span></button>
+        {categories.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-filter={c}>{c} <span>{counts[c]}</span></button>
+        ))}
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-count></p>
+      <ul class="grid-3 list">
+        {projects.map((p) => (
+          <li data-cats={p.categories.join('|')}><ProjectCard project={p} headingLevel="h2" /></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--card);
+    color: var(--text);
+    font: 500 15px/1 var(--font-sans);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .chip span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .chip:hover {
+    border-color: var(--primary);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .chip[aria-pressed='true'] span {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .list li[hidden] {
+    display: none;
+  }
+  /* Phones: filters become one swipeable row that stays under the header while you scroll the list. */
+  @media (max-width: 640px) {
+    .filters {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 5;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: -8px calc(var(--gutter) * -1) 20px;
+      padding: 10px var(--gutter);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      scroll-padding-inline: var(--gutter);
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: none;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 14.5px;
+    }
+  }
+</style>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.list > li')];
+  const status = document.querySelector('[data-count]')!;
+  const apply = (f: string) => {
+    let n = 0;
+    items.forEach((li) => {
+      const show = f === 'all' || li.dataset.cats!.split('|').includes(f);
+      li.hidden = !show;
+      if (show) n++;
+    });
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+    status.textContent = `${n} projects shown`;
+    const url = new URL(location.href);
+    if (f === 'all') url.searchParams.delete('type');
+    else url.searchParams.set('type', f);
+    history.replaceState(null, '', url);
+  };
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      apply(c.dataset.filter!);
+      // On phones the chip row scrolls sideways: keep the chosen chip in view.
+      const row = c.parentElement!;
+      if (row.scrollWidth > row.clientWidth) {
+        row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    }),
+  );
+  const initial = new URLSearchParams(location.search).get('type');
+  if (initial && chips.some((c) => c.dataset.filter === initial)) apply(initial);
+</script>
