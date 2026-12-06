@@ -1,0 +1,19 @@
+slug: sms-platform
+title: SMS Sending & Management Tool
+code: SR-10
+kind: Client work
+scope: End-to-end
+year: '2026'
+summary: Bulk and scheduled SMS with a background Windows service and delivery tracking.
+stack:
+  - C#
+  - .NET Framework
+  - Windows Service
+  - SOAP / WCF
+  - SQL Server
+categories:
+  - Desktop
+  - API & Backend
+dotnet: true
+accent: cyan
+order: 10

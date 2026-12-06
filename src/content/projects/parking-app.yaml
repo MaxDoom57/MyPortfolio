@@ -1,0 +1,22 @@
+slug: parking-app
+title: Parking Slot Mobile App
+code: SR-08
+kind: Client work
+scope: End-to-end
+year: '2026'
+summary: Find, view and manage parking slots on a map, offline-first, backed by a .NET API with geospatial queries and Google sign-in.
+stack:
+  - Flutter
+  - Riverpod
+  - Drift (offline)
+  - .NET 9
+  - ASP.NET Core
+  - PostgreSQL
+  - PostGIS
+  - JWT
+categories:
+  - Mobile
+  - API & Backend
+dotnet: true
+accent: magenta
+order: 8

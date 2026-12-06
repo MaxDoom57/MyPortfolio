@@ -1,0 +1,17 @@
+slug: pos-system
+title: POS System
+code: SR-14
+kind: Independent
+scope: End-to-end
+year: '2024'
+summary: Desktop POS with role-based access for cashiers and admins, receipts and daily / monthly reports.
+stack:
+  - C#
+  - WPF · MVVM
+  - SQL Server
+  - Crystal Reports
+categories:
+  - Desktop
+dotnet: true
+accent: purple
+order: 15

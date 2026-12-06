@@ -1,0 +1,17 @@
+slug: distribution
+title: Distribution & Delivery API
+code: SR-12
+kind: Client work
+scope: Backend
+year: '2025'
+summary: Delivery and distribution management API for multi-client deployments.
+stack:
+  - ASP.NET Core
+  - Clean Architecture
+  - JWT
+  - Azure
+categories:
+  - API & Backend
+dotnet: true
+accent: blue
+order: 12

@@ -1,0 +1,92 @@
+slug: findteachers-lk
+title: FindTeachers.lk
+code: SR-01
+kind: Independent
+scope: End-to-end
+year: '2026'
+summary: Sri Lanka's teacher marketplace with a built-in online LMS - 375+ search-optimised pages, institute workspaces, courses, online classes, assignments, quizzes and attendance.
+stack:
+  - Next.js 16
+  - TypeScript
+  - PostgreSQL
+  - Prisma
+  - NextAuth v5
+  - Tailwind v4
+  - Vercel
+  - Railway
+caseStudy:
+  context: Parents in Sri Lanka find tutors through word of mouth, Facebook groups and paper notices. Teachers have no credible place to be discovered, no trust layer exists between the two sides, and classes are run over chat groups.
+  challenge: Build a two-sided marketplace that ranks for thousands of “subject + district” searches and stays fast on mobile data, then give teachers and institutes a real LMS to run their classes online.
+  architecture:
+    - name: Clients
+      nodes:
+        - Parents, students & guardians
+        - Teachers & institutes
+        - Admins & moderators
+    - name: Edge
+      nodes:
+        - Vercel CDN
+        - ISR cache
+        - CSP · HSTS headers
+      link: HTTPS
+    - name: Application
+      nodes:
+        - Next.js App Router
+        - Server actions & route handlers
+        - NextAuth v5 (6 roles)
+        - Zod validation
+      link: RSC / SSR
+    - name: Online LMS
+      nodes:
+        - Courses · modules · lessons
+        - Classes & enrolments
+        - Assignments & quizzes
+        - Attendance & results
+    - name: Services
+      nodes:
+        - Cloudinary media
+        - Resend email / OTP
+        - Google OAuth
+      link: SDK
+    - name: Data
+      nodes:
+        - PostgreSQL (Railway)
+        - Prisma ORM
+        - Audit log
+      link: Prisma
+  decisions:
+    - title: An LMS inside the marketplace
+      body: Discovery is only half the job. Institutes get workspaces with branches and staff; teachers build courses from modules and lessons, run classes with invites and enrolments, set assignments with submissions and grading, publish auto-marked quizzes, and track attendance and results. Guardians are linked to their students.
+    - title: Programmatic SEO with ISR, not a SPA
+      body: Every district × subject combination is a real, server-rendered page with its own metadata and schema markup, regenerated incrementally - so 375+ pages stay fresh without rebuilding the site.
+    - title: Six explicit roles instead of “admin / user”
+      body: Students, parents, teachers, moderators, admins and super-admins each get exactly the permissions they need, enforced on the server - not hidden buttons on the client.
+    - title: Security as a feature
+      body: Zod validation on every input, CSRF protection, rate limiting, strict CSP/HSTS headers and an audit trail for every moderation action. Marketplaces live or die on trust.
+    - title: Passwordless where it helps
+      body: Google OAuth and OTP magic links remove the biggest drop-off point for teachers who are not used to creating accounts online.
+  build:
+    - Designed the data model, URL structure and role matrix before writing UI.
+    - Built the public discovery experience, teacher onboarding and a complete admin panel.
+    - 'Built the online LMS: institute workspaces, courses, classes, assignments, quizzes, attendance, results and guardian access.'
+    - Added teacher approvals, review moderation and audit logging.
+    - Deployed on Vercel (app) and Railway (PostgreSQL) with Cloudinary for image optimisation.
+  outcome:
+    - 375+ indexable pages across all 25 districts and 100+ subjects.
+    - A full LMS where teachers and institutes run online classes end-to-end.
+    - A complete moderation workflow - nothing reaches the public without approval.
+    - Solo-built from data model to production deployment.
+  facts:
+    - label: Role
+      value: Sole engineer - architecture to deployment
+    - label: Type
+      value: Marketplace + online LMS
+    - label: Pages
+      value: 375+ SSR / ISR
+    - label: Auth
+      value: 6 roles · OAuth · OTP
+categories:
+  - Web
+dotnet: false
+accent: magenta
+order: 1

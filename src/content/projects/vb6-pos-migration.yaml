@@ -1,0 +1,18 @@
+slug: vb6-pos-migration
+title: VB6 POS to C# Migration
+code: SR-16
+kind: Client work
+scope: End-to-end
+year: '2025'
+summary: Rebuilt a legacy Visual Basic 6 point-of-sale system as a C# Windows Forms application, keeping its business rules, data and reports.
+stack:
+  - VB6
+  - C#
+  - Windows Forms
+  - SQL Server
+  - Crystal Reports
+categories:
+  - Desktop
+dotnet: true
+accent: blue
+order: 14

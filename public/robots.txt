@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+# The content admin and its login endpoint are private (they also send noindex).
+Disallow: /admin
+Disallow: /api/
 
 # AI search and assistant crawlers are welcome: this site exists to be found.
 User-agent: GPTBot

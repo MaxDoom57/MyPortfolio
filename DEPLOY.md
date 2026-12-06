@@ -127,16 +127,79 @@ ready-made email link instead.
 prints each email instead of sending), then `npm run dev` in the project root; the dev server forwards
 `/api` to it.
 
+## 2c. Content admin at /admin (once)
+
+You edit blogs, projects, experience, education, certificates, badges and photos at
+`https://sandaruwanrathnayaka.com/admin`. Every save becomes a **pull request** on GitHub. You review
+and merge it, and the site rebuilds and publishes automatically (section 3).
+
+Security layers: only your GitHub account can sign in (allowlist), the GitHub client secret stays on
+the VPS, the admin is `noindex` and kept out of the sitemap, the page has a strict Content Security
+Policy, and every change needs your review before it goes live.
+
+1. **Create a GitHub OAuth app.** GitHub > Settings > Developer settings > OAuth Apps > New OAuth App.
+   - Homepage URL: `https://sandaruwanrathnayaka.com`
+   - Authorization callback URL: `https://sandaruwanrathnayaka.com/api/cms-auth/callback`
+   - Copy the Client ID and generate a Client secret. Keep the secret out of chat, email and the repo.
+2. **Protect the repository.** GitHub > MaxDoom57/MyPortfolio > Settings > Branches > add a rule for `main`:
+   require a pull request before merging (at least 1 approval), block force pushes, and include administrators.
+   Turn on two-factor authentication for your GitHub account.
+   **Visibility decides the sign-in permission.** The repository is currently **private**. Either:
+   - make it **public** (the source has no secrets, and the live site is public anyway), then keep the default
+     `CMS_OAUTH_SCOPE=public_repo`, which is the least access; or
+   - keep it private and set `CMS_OAUTH_SCOPE=repo` in `/opt/cms-auth/.env`. That token can read and write
+     all of your private repositories, so it is a much larger permission.
+3. **Install the login proxy** on the VPS (same Node 22 as section 2b):
+   ```bash
+   sudo useradd --system --no-create-home --shell /usr/sbin/nologin cmsauth
+   sudo mkdir -p /opt/cms-auth
+   ```
+   From Windows, copy the folder:
+   ```powershell
+   scp -r server/cms-auth/index.mjs server/cms-auth/package.json server/cms-auth/.env.example server/cms-auth/cms-auth.service user@<VPS IP>:/opt/cms-auth/
+   ```
+   On the VPS:
+   ```bash
+   cd /opt/cms-auth && cp .env.example .env && nano .env     # paste CMS_CLIENT_ID and CMS_CLIENT_SECRET
+   sudo chown -R cmsauth:cmsauth /opt/cms-auth && sudo chmod 600 /opt/cms-auth/.env
+   sudo cp /opt/cms-auth/cms-auth.service /etc/systemd/system/ && sudo systemctl daemon-reload
+   sudo systemctl enable --now cms-auth && sudo systemctl status cms-auth   # "listening on http://127.0.0.1:8788"
+   ```
+   Check the proxy's own tests on your PC first: `cd server/cms-auth && npm test` (21 checks, no secrets needed).
+4. **Add the Nginx rules.** Copy `server/cms-auth/nginx/cms-auth.conf` to `/etc/nginx/conf.d/cms-auth.conf`.
+   Paste the blocks from `server/cms-auth/nginx/admin-locations.conf` into the `server { }` block of
+   `sandaruwanrathnayaka.com`, above `location /api/contact` or the general `location /`. Then:
+   ```bash
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+5. **Sign in.** Open `https://sandaruwanrathnayaka.com/admin`, choose "Login with GitHub", and approve.
+   Only the account listed in `CMS_ALLOWED_USERS` gets in. Any other account is refused, and its token is revoked.
+
+**How a change goes live:** you edit in `/admin` and press Publish, which opens a pull request. You
+review the diff on GitHub and merge it. The GitHub Action in `.github/workflows/deploy.yml` builds the
+site (a broken entry fails the build and nothing is published) and copies it to the VPS.
+
+**Admin upkeep:** keep the VPS packages updated (`sudo apt update && sudo apt upgrade`), rotate the
+client secret if it was ever shared, and review open pull requests on GitHub. To revoke access, remove
+the OAuth app's authorization at GitHub > Settings > Applications.
+
+**Action secrets** (GitHub > repo > Settings > Secrets and variables > Actions):
+`VPS_HOST`, `VPS_USER`, `VPS_PATH` (the web root, e.g. `/var/www/sandaruwanrathnayaka.com`),
+`VPS_SSH_KEY` (a deploy-only key, ideally for a restricted account), `VPS_KNOWN_HOSTS` (output of
+`ssh-keyscan <VPS IP>`). Optionally add an environment named `production` with required reviewers.
+
 ## 3. Deploy (every update)
 
-From this folder on Windows:
+**Automatic (recommended):** merging a change to `main` (from the admin panel or a commit) runs
+`.github/workflows/deploy.yml`: it builds, runs the login-proxy tests, and publishes to the VPS. Set up
+the secrets listed in section 2c first.
+
+**Manual fallback**, from this folder on Windows:
 
 ```powershell
 npm run build
 scp -r dist/* user@<VPS IP>:/var/www/sandaruwanrathnayaka.com/
 ```
-
-(Later: a GitHub Action can build and `rsync` on every push to `main`.)
 
 ## 4. After the first deploy: get indexed
 
@@ -148,15 +211,19 @@ scp -r dist/* user@<VPS IP>:/var/www/sandaruwanrathnayaka.com/
 
 ## Where to edit content
 
-| What                           | File                         |
-| ------------------------------ | ---------------------------- |
-| Name, email, links, stack      | `src/data/site.ts`           |
-| Projects & case studies        | `src/data/projects.ts`       |
-| AI summary for LLM crawlers    | `public/llms.txt`            |
-| CV                             | `public/sandaruwan-rathnayaka-cv.pdf` |
-| Portrait                       | `src/assets/portrait.jpg` (then `npm run build` regenerates og.png) |
-| Travel photos (Field notes)    | `src/data/gallery.ts`        |
-| Certificates & badges          | `src/data/certifications.ts` (badge images in `src/assets/certs/`) |
-| Degree / education             | `src/data/education.ts`      |
-| Work history & company logos   | `src/data/experience.ts` (logos in `src/assets/logos/`) |
-| Contact form mailer settings   | `/opt/contact-mailer/.env` on the VPS |
+Most content is edited in the admin panel at `/admin` (no code changes):
+
+| What                              | Where to edit                                   |
+| --------------------------------- | ----------------------------------------------- |
+| Blog posts                        | `/admin` > Blog posts (`src/content/blog/`)      |
+| Projects & case studies           | `/admin` > Projects (`src/content/projects/`)    |
+| Work history & company logos      | `/admin` > Experience (`src/content/experience/`) |
+| Degree / education                | `/admin` > Education (`src/content/education/`)  |
+| Certificates, badges & courses    | `/admin` > Certificates and badges (`src/content/credentials/`) |
+| Travel & hobby photos             | `/admin` > Gallery (`src/content/gallery/`)      |
+| Name, email, links, stack         | `src/data/site.ts` (code)                        |
+| AI summary for LLM crawlers       | `public/llms.txt`                                |
+| CV                                | `public/sandaruwan-rathnayaka-cv.pdf`            |
+| Portrait                          | `src/assets/portrait.jpg` (then `npm run build` regenerates og.png) |
+| Contact form mailer settings      | `/opt/contact-mailer/.env` on the VPS            |
+| Admin login settings              | `/opt/cms-auth/.env` on the VPS                  |

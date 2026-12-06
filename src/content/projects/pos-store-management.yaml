@@ -1,0 +1,17 @@
+slug: pos-store-management
+title: POS & Store Management System
+code: SR-04
+kind: Client work
+scope: End-to-end
+year: '2025'
+summary: Desktop point-of-sale and store management with stored-procedure reporting and Crystal Reports.
+stack:
+  - C#
+  - WPF · MVVM
+  - SQL Server
+  - Crystal Reports
+categories:
+  - Desktop
+dotnet: true
+accent: purple
+order: 5

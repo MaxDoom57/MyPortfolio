@@ -1,0 +1,1 @@
+decap-cms@3.19.0 (MIT) - self-hosted copy of the admin UI. Do not edit; replace by re-copying a newer pinned version.

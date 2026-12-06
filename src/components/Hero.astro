@@ -27,7 +27,6 @@ import { site } from '../data/site';
       <div class="ctas">
         <a class="btn btn-primary" href="/projects">Explore my work <Icon name="arrow" /></a>
         <a class="btn btn-secondary" href="/contact">Start a conversation</a>
-        <a class="btn-text" href={site.cv} download><Icon name="download" /> Download CV</a>
       </div>
       <ul class="meta" aria-label="Profiles">
         <li><Icon name="pin" />{site.location}</li>
@@ -128,20 +127,6 @@ import { site } from '../data/site';
     gap: 12px 14px;
     margin-top: 30px;
   }
-  .btn-text {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 8px;
-    font-weight: 600;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .btn-text:hover {
-    color: var(--primary);
-  }
-  .btn-text :global(svg),
   .meta :global(svg) {
     width: 18px;
     height: 18px;

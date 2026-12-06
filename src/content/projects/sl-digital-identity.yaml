@@ -1,0 +1,88 @@
+slug: sl-digital-identity
+title: Unified Digital Identity on Blockchain
+code: SR-02
+kind: Research
+scope: End-to-end
+year: '2025'
+summary: A blockchain-based national digital identity for Sri Lanka with device-native biometrics, citizen-controlled consent and offline verification. BICT Honours research, published.
+stack:
+  - Hyperledger Fabric 2.5
+  - Node.js
+  - Python
+  - React
+  - Flutter
+  - C# WPF
+  - FIDO2
+  - IPFS
+  - Docker
+website:
+  url: https://digital-id-system.netlify.app/
+  label: Visit the research website
+caseStudy:
+  context: Sri Lankan citizens juggle a national ID, health IDs, bank KYC, university cards and more. Every institution collects and stores the same personal data separately - redundant, inconsistent and a large attack surface.
+  challenge: Design one tamper-proof identity that works across sectors, keeps the citizen in control of who sees what, and still works where there is no internet.
+  architecture:
+    - name: Clients
+      nodes:
+        - React web portal
+        - Flutter mobile app
+        - WPF desktop / kiosk
+    - name: Gateway
+      nodes:
+        - API gateway
+        - FIDO2 / WebAuthn
+        - JWT
+      link: FIDO2 · JWT
+    - name: Services
+      nodes:
+        - Node.js identity service
+        - Python biometric service
+        - .NET services
+      link: REST
+    - name: Ledger
+      nodes:
+        - Hyperledger Fabric 2.5
+        - 4 peer organisations
+        - 4 chaincode contracts
+      link: Fabric SDK
+    - name: Storage
+      nodes:
+        - SQL Server
+        - MongoDB
+        - Encrypted IPFS
+        - Redis
+  decisions:
+    - title: Permissioned blockchain, not a public chain
+      body: Hyperledger Fabric with four peer organisations gives immutability and an audit trail without exposing citizen data to a public network or paying gas fees.
+    - title: Biometrics never leave the device
+      body: FIDO2 uses the phone or laptop’s own fingerprint / face sensor. Only a hash and an encrypted template are anchored - no special hardware, no raw biometric on a server.
+    - title: Consent enforced on-chain (novel contribution)
+      body: A smart-contract consent registry enforces field-level sharing at the ledger layer. Admins set a ceiling per organisation; citizens grant or revoke within it, and every access is logged.
+    - title: Offline proof token (novel contribution)
+      body: An ECDSA-P256 signed QR token lets an organisation verify identity with zero connectivity, then syncs when the network returns.
+  build:
+    - 'Designed the end-to-end architecture: clients, gateway, microservices, ledger and storage.'
+    - Implemented Node.js APIs, Python biometric and liveness workflows (OpenCV, TensorFlow) and React portals for citizens, organisations and administrators.
+    - Wrote chaincode for identity, consent and access-logging; containerised the network with Docker.
+    - Delivered as a three-person research group at the University of Sri Jayewardenepura.
+  outcome:
+    - Working prototype across web, mobile and desktop.
+    - 'Two novel contributions: an on-chain consent registry and an offline verification token.'
+    - Published as BICT Honours research.
+  facts:
+    - label: Role
+      value: Architecture & full-stack development
+    - label: Team
+      value: Research group of 3
+    - label: Institution
+      value: University of Sri Jayewardenepura
+    - label: Status
+      value: Published research prototype
+categories:
+  - Research
+  - Web
+  - Mobile
+  - Desktop
+dotnet: true
+accent: cyan
+order: 2
