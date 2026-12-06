@@ -141,9 +141,10 @@ Policy, and every change needs your review before it goes live.
    - Homepage URL: `https://sandaruwanrathnayaka.com`
    - Authorization callback URL: `https://sandaruwanrathnayaka.com/api/cms-auth/callback`
    - Copy the Client ID and generate a Client secret. Keep the secret out of chat, email and the repo.
-2. **Protect the repository.** GitHub > MaxDoom57/MyPortfolio > Settings > Branches > add a rule for `main`:
-   require a pull request before merging (at least 1 approval), block force pushes, and include administrators.
-   Turn on two-factor authentication for your GitHub account.
+2. **Protect the repository.** Already applied to `main`: changes must go through a pull request, force pushes and
+   branch deletion are blocked, administrators are included, and review threads must be resolved. The approval count
+   is 0 because GitHub does not let you approve your own pull request on a single-owner repo; you still review each
+   change by reading the diff before you click merge. Turn on two-factor authentication for your GitHub account.
    **Visibility decides the sign-in permission.** The repository is currently **private**. Either:
    - make it **public** (the source has no secrets, and the live site is public anyway), then keep the default
      `CMS_OAUTH_SCOPE=public_repo`, which is the least access; or
