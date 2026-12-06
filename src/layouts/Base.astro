@@ -139,7 +139,8 @@ const graph = {
         d.classList.remove('no-js');
         var t = null;
         try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        // Dark by default for every new visitor. Their own choice (saved by the header toggle) wins.
+        if (t !== 'light' && t !== 'dark') t = 'dark';
         d.setAttribute('data-theme', t);
       })();
     </script>
