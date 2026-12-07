@@ -36,7 +36,7 @@ export const site = {
     dept: 'Department of ICT, Faculty of Technology',
     years: '2022 - 2026',
   },
-  updated: '2026-12-06',
+  updated: '2026-12-06T00:00:00+05:30',
 };
 
 // .NET always leads.
